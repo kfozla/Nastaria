@@ -78,14 +78,7 @@ export default function OperationCenterPage() {
   }
 
   async function refreshConversations() {
-    await Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: ["operations", "whatsapp", "conversations"],
-      }),
-      queryClient.invalidateQueries({
-        queryKey: ["operations", "instagram", "conversations"],
-      }),
-    ]);
+    await queryClient.invalidateQueries({ queryKey: ["operations"] });
   }
 
   async function handleSend(text) {
@@ -96,6 +89,14 @@ export default function OperationCenterPage() {
     try {
       const result = await sendConversationMessage(activeConversation, text);
       await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: [
+            "operations",
+            activeConversation.platform,
+            "ai-satis",
+            activeConversation.id,
+          ],
+        }),
         queryClient.invalidateQueries({
           queryKey: [
             "operations",
@@ -137,6 +138,14 @@ export default function OperationCenterPage() {
     const connection = createOperationsConnection({
       onWhatsAppChanged: () => refreshPlatform("whatsapp"),
       onInstagramChanged: () => refreshPlatform("instagram"),
+      onAiSatisChanged: (key) => {
+        const [platform, id] = String(key).split(":");
+        if (disposed || !id || !["wa", "ig"].includes(platform)) return;
+        const channel = platform === "wa" ? "whatsapp" : "instagram";
+        queryClient.invalidateQueries({
+          queryKey: ["operations", channel, "ai-satis", channel + ":" + id],
+        });
+      },
       onReconnected: refreshBoth,
       onStatusChanged: (status) => {
         if (!disposed) setRealtimeStatus(status);
@@ -263,6 +272,7 @@ export default function OperationCenterPage() {
           }`}
         >
           <ChatWindow
+            key={activeConversation?.id ?? "empty"}
             conversation={activeConversation}
             messages={messages}
             loading={!!activeConversation && messagesQuery.isPending}

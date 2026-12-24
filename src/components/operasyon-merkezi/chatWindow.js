@@ -13,6 +13,9 @@ import {
   ChevronUp,
 } from "lucide-react";
 
+import ChatAssistant, {
+  useSalesChat,
+} from "@/components/ai-satis/ChatAssistant";
 import { CustomerAvatar, PlatformIcon } from "./conversationList";
 
 function formatTime(date) {
@@ -40,6 +43,8 @@ function MessageStatus({ status }) {
     case "accepted":
       return <Check size={15} className="text-slate-400" />;
 
+    case "unknown":
+    case "cancelled":
     case "failed":
       return <AlertCircle size={15} className="text-red-500" />;
 
@@ -48,7 +53,7 @@ function MessageStatus({ status }) {
   }
 }
 
-function MessageBubble({ message }) {
+function MessageBubble({ message, ai }) {
   const outbound = message.direction === "outbound";
 
   return (
@@ -61,6 +66,11 @@ function MessageBubble({ message }) {
         }`}
       >
         <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+          {ai && (
+            <span className="block text-xs font-semibold text-teal-800">
+              AI Satış Asistanı
+            </span>
+          )}
           {message.text ||
             (message.type === "text"
               ? "Boş mesaj"
@@ -90,6 +100,8 @@ export default function ChatWindow({
   loadingMore,
   onLoadMore,
 }) {
+  const chat = useSalesChat(conversation);
+  const input = useRef(null);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
 
@@ -296,6 +308,17 @@ export default function ChatWindow({
         </div>
       </header>
 
+      <ChatAssistant
+        chat={chat}
+        conversation={conversation}
+        draft={draft}
+        sending={sending}
+        onUse={(text) => {
+          setDraft(text);
+          setError("");
+          requestAnimationFrame(() => input.current?.focus());
+        }}
+      />
       {/* Mesaj geçmişi */}
       <div
         ref={scrollRef}
@@ -332,7 +355,14 @@ export default function ChatWindow({
             )}
 
             {messages.map((message) => (
-              <MessageBubble key={message.id} message={message} />
+              <MessageBubble
+                key={message.id}
+                message={message}
+                ai={
+                  message.direction === "outbound" &&
+                  chat.data?.gecmis?.some((row) => row.cevapId === message.id)
+                }
+              />
             ))}
           </div>
         )}
@@ -351,6 +381,7 @@ export default function ChatWindow({
           className="mx-auto flex max-w-4xl items-end gap-3"
         >
           <textarea
+            ref={input}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {

@@ -20,6 +20,7 @@ import {
   MessageSquareText,
   FileSpreadsheet,
   Sparkles,
+  Bot,
 } from "lucide-react";
 
 const mainMenu = [
@@ -67,6 +68,7 @@ const emlakMenu = [
   },
 ];
 const aiMenu = [
+  { label: "AI Satış Asistanı", href: "/ai-satis", icon: Bot },
   {
     label: "Villa Ekleme Asistanı",
     href: "/emlaklar/otomasyon",

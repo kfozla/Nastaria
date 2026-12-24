@@ -17,6 +17,7 @@ async function getSignalRToken() {
 export function createOperationsConnection({
   onWhatsAppChanged,
   onInstagramChanged,
+  onAiSatisChanged,
   onReconnected,
   onStatusChanged,
 }) {
@@ -32,6 +33,7 @@ export function createOperationsConnection({
   connection.on("WhatsAppChanged", () => onWhatsAppChanged?.());
   connection.on("InstagramChanged", () => onInstagramChanged?.());
 
+  connection.on("AiSatisChanged", (key) => onAiSatisChanged?.(key));
   connection.onreconnecting(() => onStatusChanged?.("reconnecting"));
   connection.onreconnected(() => {
     onStatusChanged?.("connected");

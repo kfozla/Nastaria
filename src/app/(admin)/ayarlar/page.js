@@ -2,9 +2,13 @@
 
 import { useSearchParams } from "next/navigation";
 import { scheduleRequest } from "@/utils/scheduleRequest";
-import PageBanner, { RefreshAction } from "@/components/common/PageBanner";
+import PageBanner, {
+  BannerAction,
+  RefreshAction,
+} from "@/components/common/PageBanner";
 import {
   Settings as BannerIcon,
+  Bot,
   Building2,
   Loader2,
   AlertCircle,
@@ -73,6 +77,9 @@ export default function AyarlarPage() {
         scene="settings"
         description="İşletme profilini, web sitesi içeriğini ve entegrasyonları yönetin."
       >
+        <BannerAction icon={Bot} href="/ai-satis">
+          AI Satış Asistanı
+        </BannerAction>
         {tab === "isletme" && (
           <RefreshAction
             onClick={loadSettings}
