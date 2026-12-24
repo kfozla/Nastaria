@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --color-background: #f6f8fc;
+  --color-foreground: #142640;
+  --color-slate-50: #f6f8fc;
+  --color-slate-200: #dce5ef;
+  --color-slate-500: #5b6e87;
+  --color-slate-900: #142640;
+  --color-blue-600: #205be3;
+  --shadow-sm: 0 1px 2px #122c4a08, 0 4px 16px #122c4a03;
+}
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+:where(button:not(:disabled), summary, a, [type="checkbox"], [type="radio"]) {
+  cursor: pointer;
+}
+:where(button, a, summary):focus-visible {
+  outline: 3px solid #619ef7;
+  outline-offset: 3px;
+}
+:where(button:disabled) {
+  cursor: not-allowed;
+}
+:where(table) {
+  font-variant-numeric: tabular-nums;
+}
+:where(thead th) {
+  letter-spacing: 0.015em;
+}
+:where(input[type="date"], input[type="time"]) {
+  min-width: 0;
+}
+:where(main) :where(input, select, textarea) {
+  scroll-margin-top: 110px;
+}
+:where(.scrollbar-hide) {
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.panel-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff24 transparent;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.page-banner {
+  background:
+    radial-gradient(ellipse at 100% 120%, #24818460, transparent 48%),
+    linear-gradient(110deg, #172942, #203c61 55%, #185970);
+  container-type: inline-size;
+}
+.banner-art {
+  width: min(33%, 355px);
+}
+
+.banner-visual {
+  position: relative;
+  align-self: stretch;
+  flex: 1;
+  min-width: 0;
+  pointer-events: none;
+}
+.banner-visual .banner-art {
+  width: 100%;
+  max-width: 355px;
+  bottom: -24px;
+  height: calc(100% + 48px);
+}
+.banner-copy {
+  max-width: 60%;
+}
+.banner-actions {
+  margin-left: auto;
+}
+@container (min-width:800px) {
+  .banner-copy:has(~ .banner-actions) {
+    max-width: 42%;
+  }
+  .banner-actions {
+    max-width: 45%;
+  }
+  .page-banner > .banner-art + div {
+    max-width: 65%;
+  }
+}
+@container (max-width:799px) {
+  .banner-visual {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 36%;
+    z-index: -1;
+  }
+  .banner-visual .banner-art {
+    bottom: 0;
+    height: 100%;
+  }
+  .banner-copy {
+    flex-basis: 100%;
+    max-width: 78%;
+  }
+  .banner-actions {
+    margin-left: 0;
+  }
+  .banner-art {
+    opacity: 0.28;
+    max-height: 152px;
+  }
+}
+@container (max-width:460px) {
+  .banner-art {
+    opacity: 0.14;
+  }
+  .banner-copy {
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

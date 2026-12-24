@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260">
+<title>Nastaria • Villa kiralama yönetim paneli</title>
+<defs><linearGradient id="a" x2="1" y2=".3"><stop stop-color="#102038"/><stop offset=".55" stop-color="#203e5d"/><stop offset="1" stop-color="#126072"/></linearGradient><clipPath id="clip"><rect width="1200" height="260" rx="24"/></clipPath></defs>
+<g clip-path="url(#clip)">
+<rect width="1200" height="260" fill="url(#a)"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<text x="60" y="68" fill="#8eeadd" font-size="17" font-weight="bold" letter-spacing="4">VİLLA KİRALAMA</text>
+<text x="55" y="156" fill="white" font-weight="bold" font-size="86" letter-spacing="-4">Nastaria</text>
+<text x="60" y="209" fill="#c2dcf0" font-size="25">Portföy, rezervasyon ve operasyon yönetimi</text></g>
+<g transform="translate(640 28) scale(1.6)" fill="none">
+<circle cx="256" cy="47" r="30" fill="#ffe1a3"/>
+<path d="M0 125Q65 75 124 87T236 68Q300 30 350 56V145H0Z" fill="#76d5cc" opacity=".18"/>
+<g stroke="#b1eee4" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M20 122H333M68 129h114m10 0h64m-113 7h72m66-7h39M90 43q9-1 13 7 5-8 14-7m-39-9q6 0 9 4 3-4 8-4"/><path d="M48 122V81h114v41M38 81h133M59 121V91h76v30M85 91v30m25-30v30M162 122V51h102v71M152 51h123l-14-8h-90ZM177 62h71v20h-71ZM201 62v20m23-20v20M177 122V94h71v28m-46-28v28m22-28v28"/><path d="M295 122V78m0 14q-24-5 0-39 24 34 0 39ZM30 121v-18m0 8q-15-3 0-24 15 21 0 24Z"/></g></g></g></svg>
