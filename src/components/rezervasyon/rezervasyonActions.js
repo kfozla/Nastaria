@@ -1,6 +1,8 @@
 "use client";
 
-import { Eye, Check, Trash2, Ban } from "lucide-react";
+import Link from "next/link";
+import { useAuth } from "@/app/components/auth-guard";
+import { ReceiptText, Eye, Check, Trash2, Ban } from "lucide-react";
 
 const baseButton =
   "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
@@ -11,6 +13,7 @@ export default function RezervasyonActions({
   onAction,
   disabled = false,
 }) {
+  const { user } = useAuth();
   const durum = Number(item.durum);
 
   return (
@@ -23,6 +26,19 @@ export default function RezervasyonActions({
         <Eye size={15} />
         Detay
       </button>
+
+      {user?.role === "Admin" &&
+        !disabled &&
+        [1, 3].includes(durum) &&
+        (item.komisyonTutari == null || Number(item.komisyonTutari) > 0) && (
+          <Link
+            href={`/faturalar?rezervasyon=${item.id}`}
+            prefetch={false}
+            className={`${baseButton} bg-blue-50 text-blue-700 hover:bg-blue-100`}
+          >
+            <ReceiptText size={15} /> Fatura
+          </Link>
+        )}
 
       {durum === 0 && (
         <>

@@ -7,6 +7,7 @@ import {
   CalendarRange,
   UsersRound,
   Wallet,
+  ReceiptText,
   MapPin,
   SlidersHorizontal,
   Plus,
@@ -114,6 +115,12 @@ const muhasebeMenu = [
     label: "Muhasebe",
     href: "/muhasebe",
     icon: Wallet,
+  },
+  {
+    label: "Faturalar",
+    href: "/faturalar",
+    icon: ReceiptText,
+    adminOnly: true,
   },
   {
     label: "Raporlar",

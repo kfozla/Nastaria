@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@/app/components/auth-guard";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useEffect } from "react";
@@ -8,6 +9,7 @@ import { activePage, groups } from "./navigation";
 import Image from "next/image";
 
 export default function Sidebar({ compact = false, onClose, onToggle }) {
+  const { user } = useAuth();
   const pathname = usePathname();
   const { href } = activePage(pathname);
   const menu = useRef(null);
@@ -83,39 +85,41 @@ export default function Sidebar({ compact = false, onClose, onToggle }) {
             >
               {group.title}
             </h2>
-            {group.items.map(({ label, href: to, icon: Icon }) => {
-              const active = href === to;
-              return (
-                <Link
-                  key={to}
-                  href={to}
-                  aria-label={label}
-                  title={compact ? label : undefined}
-                  onClick={onClose}
-                  aria-current={active ? "page" : undefined}
-                  className={
-                    "my-0.5 flex min-h-10 items-center justify-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors " +
-                    (active
-                      ? "bg-blue-600 text-white shadow-sm"
-                      : "text-slate-300 hover:bg-white/10 hover:text-white")
-                  }
-                >
-                  <Icon
-                    size={18}
-                    strokeWidth={active ? 2.25 : 1.8}
-                    className={active ? "text-white" : "text-teal-100/80"}
-                  />
-                  {!compact && (
-                    <>
-                      <span className="flex-1">{label}</span>
-                      {active && (
-                        <span className="size-1.5 rounded-full bg-white" />
-                      )}
-                    </>
-                  )}
-                </Link>
-              );
-            })}
+            {group.items
+              .filter((item) => !item.adminOnly || user?.role === "Admin")
+              .map(({ label, href: to, icon: Icon }) => {
+                const active = href === to;
+                return (
+                  <Link
+                    key={to}
+                    href={to}
+                    aria-label={label}
+                    title={compact ? label : undefined}
+                    onClick={onClose}
+                    aria-current={active ? "page" : undefined}
+                    className={
+                      "my-0.5 flex min-h-10 items-center justify-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors " +
+                      (active
+                        ? "bg-blue-600 text-white shadow-sm"
+                        : "text-slate-300 hover:bg-white/10 hover:text-white")
+                    }
+                  >
+                    <Icon
+                      size={18}
+                      strokeWidth={active ? 2.25 : 1.8}
+                      className={active ? "text-white" : "text-teal-100/80"}
+                    />
+                    {!compact && (
+                      <>
+                        <span className="flex-1">{label}</span>
+                        {active && (
+                          <span className="size-1.5 rounded-full bg-white" />
+                        )}
+                      </>
+                    )}
+                  </Link>
+                );
+              })}
           </section>
         ))}
       </nav>

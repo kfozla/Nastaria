@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/app/components/auth-guard";
 import Link from "next/link";
 import { Search, ArrowUpRight, X } from "lucide-react";
 import { pages } from "./navigation";
@@ -15,8 +16,13 @@ export default function QuickNavigation() {
   const dialog = useRef(null),
     input = useRef(null);
   const [search, setSearch] = useState("");
-  const matches = pages.filter((item) =>
-    normalize(item.label + " " + item.group).includes(normalize(search.trim())),
+  const { user } = useAuth();
+  const matches = pages.filter(
+    (item) =>
+      (!item.adminOnly || user?.role === "Admin") &&
+      normalize(item.label + " " + item.group).includes(
+        normalize(search.trim()),
+      ),
   );
   function open() {
     dialog.current.showModal();
