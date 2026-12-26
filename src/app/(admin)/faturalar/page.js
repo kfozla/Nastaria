@@ -28,6 +28,7 @@ import {
   title,
 } from "@/components/fatura/ui";
 import { envName } from "@/components/fatura/model";
+import NesSettings from "@/components/fatura/NesSettings";
 import Lists from "@/components/fatura/Lists";
 import Editor from "@/components/fatura/Editor";
 import Detail from "@/components/fatura/Detail";
@@ -68,6 +69,7 @@ function Invoices() {
   const create = params.has("yeni") || rid !== null;
   const standalone = id !== null || create;
   const ready = cfg.aktif && cfg.anahtarVar;
+  const incomingEnabled = ready && cfg.gelenAktif !== false;
   const invalid =
     (rid !== null && !/^[1-9]\d{0,9}$/.test(rid)) ||
     (id !== null && !/^[1-9]\d{0,15}$/.test(id)) ||
@@ -126,6 +128,12 @@ function Invoices() {
           <span className="font-bold text-red-700">Gönderim kapalı</span>
         )}
       </div>
+      {cfg.anahtarAcmaHatasi && (
+        <Message>
+          API anahtarı açılamıyor. EC2 Data Protection dizinini kontrol edin
+          veya kayıtlı anahtarı yenileyin.
+        </Message>
+      )}
       {!ready && (
         <Message tone="warn">
           NES devre dışı veya API anahtarı eksik. Sunucu ayarlarını kontrol
@@ -148,35 +156,44 @@ function Invoices() {
         <>
           <SectionTabs
             label="Fatura bölümleri"
-            items={tabs}
+            items={tabs.filter((t) => t.id !== "gelen" || incomingEnabled)}
             value={tab}
             onChange={(key) =>
               router.push("/faturalar?sekme=" + key, { scroll: false })
             }
           />
           {tab === "ayar" ? (
-            <section className={card + " p-5"}>
-              <h2 className={title}>NES bağlantısı</h2>
-              <Rows
-                values={[
-                  ["Ortam", envName(cfg)],
-                  ["Satıcı", cfg.satici],
-                  ["Entegrasyon", cfg.aktif ? "Etkin" : "Kapalı"],
-                  ["API anahtarı", cfg.anahtarVar ? "Tanımlı" : "Eksik"],
-                  ["Gönderici etiketi", cfg.gondericiVar ? "Tanımlı" : "Eksik"],
-                  ["e-Fatura serisi", cfg.faturaSerisi],
-                  ["e-Arşiv serisi", cfg.arsivSerisi],
-                  ["KDV oranı", "%" + cfg.kdv],
-                  ["Gönderim", cfg.yazmaAcik ? "Açık" : "Kapalı"],
-                ]}
-              />
-              <p className="mt-3 text-sm text-slate-500">
-                Bu ayarlar sunucudan okunur. Ortam ve erişim anahtarı panelden
-                değiştirilemez.
-              </p>
-            </section>
+            cfg.yonetebilir ? (
+              <NesSettings />
+            ) : (
+              <section className={card + " p-5"}>
+                <h2 className={title}>NES bağlantısı</h2>
+                <Rows
+                  values={[
+                    ["Ortam", envName(cfg)],
+                    ["Satıcı", cfg.satici],
+                    ["Entegrasyon", cfg.aktif ? "Etkin" : "Kapalı"],
+                    ["API anahtarı", cfg.anahtarVar ? "Tanımlı" : "Eksik"],
+                    [
+                      "Gönderici etiketi",
+                      cfg.gondericiVar ? "Tanımlı" : "Eksik",
+                    ],
+                    ["e-Fatura serisi", cfg.faturaSerisi],
+                    ["e-Arşiv serisi", cfg.arsivSerisi],
+                    ["KDV oranı", "%" + cfg.kdv],
+                    ["Gönderim", cfg.yazmaAcik ? "Açık" : "Kapalı"],
+                  ]}
+                />
+                <p className="mt-3 text-sm text-slate-500">
+                  Ayarları değiştirmek için sunucuda yetkilendirilmiş bir
+                  yönetici hesabı gerekir.
+                </p>
+              </section>
+            )
+          ) : tab === "gelen" && !incomingEnabled ? (
+            <Message tone="info">Gelen faturalar kapalı.</Message>
           ) : (
-            <Lists key={tab} tab={tab} cfg={cfg} />
+            <Lists key={cfg.ortam + tab} tab={tab} cfg={cfg} />
           )}
         </>
       )}
