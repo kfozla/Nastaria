@@ -5,6 +5,7 @@ import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 import { getSmsGonderimler, getSmsApiError } from "@/app/services/sms.service";
 
 const STATUS = {
+  Blocked: ["Engellendi", "bg-slate-100 text-slate-700"],
   Pending: ["Bekliyor", "bg-amber-50 text-amber-700"],
   Processing: ["İşleniyor", "bg-blue-50 text-blue-700"],
   Accepted: ["API kabul etti", "bg-emerald-50 text-emerald-700"],
@@ -106,6 +107,7 @@ export default function SmsHistory() {
             <thead className="bg-slate-50 text-xs text-slate-500">
               <tr>
                 <th className="p-4">Rezervasyon</th>
+                <th className="p-4">Ortam</th>
                 <th className="p-4">Telefon</th>
                 <th className="p-4">Durum</th>
                 <th className="p-4">Oluşturulma</th>
@@ -122,6 +124,18 @@ export default function SmsHistory() {
                 return (
                   <tr key={i.id}>
                     <td className="p-4 font-semibold">#{i.rezervasyonId}</td>
+                    <td className="p-4 whitespace-nowrap">
+                      {i.sandbox == null
+                        ? "Eski kayıt"
+                        : i.sandbox
+                          ? "Sandbox"
+                          : "Canlı"}
+                      {i.netgsmSurum != null && (
+                        <span className="block text-xs text-slate-500">
+                          {i.netgsmSurum ? "Sürüm " + i.netgsmSurum : "Sunucu"}
+                        </span>
+                      )}
+                    </td>
                     <td className="p-4">•••• {i.telefonSon4 || "—"}</td>
                     <td className="p-4">
                       <span

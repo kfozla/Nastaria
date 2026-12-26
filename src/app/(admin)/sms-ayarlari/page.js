@@ -8,14 +8,19 @@ import {
   Loader2,
   MessageSquareText,
   ShieldCheck,
+  PlugZap,
 } from "lucide-react";
 import { SectionTabs } from "@/components/common/Controls";
 import { useEffect, useState } from "react";
 import { getSmsAyarlari, getSmsApiError } from "@/app/services/sms.service";
 import SmsSettingsForm from "@/components/sms/smsSettingsForm";
+import NetgsmSettings from "@/components/sms/netgsmSettings";
+import { useAuth } from "@/app/components/auth-guard";
 import SmsHistory from "@/components/sms/smsHistory";
 
 export default function SmsAyarlariPage() {
+  const { user } = useAuth();
+  const admin = user?.role === "Admin";
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -64,7 +69,13 @@ export default function SmsAyarlariPage() {
           </span>
           <span className="text-slate-300">·</span>
           <span>
-            Sistem: <strong>{settings.aktif ? "Aktif" : "Kapalı"}</strong>
+            SMS otomasyonu:{" "}
+            <strong>{settings.aktif ? "Aktif" : "Kapalı"}</strong>
+          </span>
+          <span className="text-slate-300">·</span>
+          <span>
+            Netgsm gönderimi{" "}
+            <strong>{settings.netgsmHazir ? "Hazır" : "Kapalı"}</strong>
           </span>
         </div>
       )}
@@ -75,6 +86,9 @@ export default function SmsAyarlariPage() {
         items={[
           { id: "settings", label: "SMS Ayarları", Icon: MessageSquareText },
           { id: "history", label: "Gönderim Geçmişi", Icon: History },
+          ...(admin
+            ? [{ id: "netgsm", label: "Netgsm Bağlantısı", Icon: PlugZap }]
+            : []),
         ]}
       />
       {loading && (
@@ -95,10 +109,23 @@ export default function SmsAyarlariPage() {
         <SmsSettingsForm settings={settings} onSaved={setSettings} />
       )}
       {!loading && !error && tab === "history" && <SmsHistory />}
+      {!loading && !error && admin && tab === "netgsm" && (
+        <NetgsmSettings
+          master={settings.aktif}
+          onSaved={(data) =>
+            setSettings((prev) => ({
+              ...prev,
+              ortam: data.sandbox ? "sandbox" : "production",
+              sender: data.sandbox ? data.testBaslik : data.canliBaslik,
+              productionAllowed: data.productionAllowed,
+              netgsmHazir: data.gonderimHazir,
+            }))
+          }
+        />
+      )}
       <p className="text-xs leading-5 text-slate-500">
-        İlk sürüm yalnızca rezervasyon onay SMS&apos;lerini destekler. İptal,
-        ödeme ve giriş/çıkış hatırlatmaları henüz backend&apos;de bulunmuyor.
-        Sandbox modunda gerçek SMS gönderilmez.
+        Rezervasyon onayı, iptali ve giriş/çıkış hatırlatmaları SMS Ayarları
+        sekmesinden yönetilir. Sandbox gerçek SMS göndermez.
       </p>
     </div>
   );

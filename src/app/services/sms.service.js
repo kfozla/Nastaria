@@ -58,3 +58,18 @@ export function getSmsApiError(error, fallback = "İşlem gerçekleştirilemedi.
   if (typeof detail === "string") return detail;
   return detail?.message || detail?.title || error?.message || fallback;
 }
+
+const NETGSM = BASE + "/netgsm";
+
+export async function getNetgsm(signal) {
+  return (await apiClient.get(NETGSM, { signal })).data;
+}
+
+export async function netgsmAction(action, payload) {
+  const options = { timeout: 40000 };
+  const result =
+    action === "kaydet"
+      ? await apiClient.put(NETGSM, payload, options)
+      : await apiClient.post(NETGSM + "/" + action, payload, options);
+  return result.data;
+}
