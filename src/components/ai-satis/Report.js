@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, CalendarClock, Coins, Link2, RefreshCw } from "lucide-react";
@@ -58,6 +59,12 @@ export default function Report() {
       <ErrorBox error={error} retry={() => refetch()} />
       {data && (
         <>
+          <Link
+            className="inline-flex text-sm font-semibold text-blue-700"
+            href="/yapay-zeka-ayarlari?tab=maliyet"
+          >
+            Tüm araçların kullanım ve maliyetini incele →
+          </Link>
           <div className="grid gap-3 sm:grid-cols-3">
             {[
               [Link2, "Teklif linki", data.teklifler],

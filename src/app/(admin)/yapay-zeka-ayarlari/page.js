@@ -1,7 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import AiCosts from "@/components/ai-satis/AiCosts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bot,
@@ -22,6 +24,7 @@ import {
   ArrowUpRight,
   Sparkles,
   Loader2,
+  ChartNoAxesCombined,
 } from "lucide-react";
 import { useAuth } from "@/app/components/auth-guard";
 import api from "@/app/lib/apiClient";
@@ -44,6 +47,7 @@ const tabs = [
   { id: "openai", label: "OpenAI bağlantısı", Icon: Cpu },
   { id: "villa", label: "Villa Ekleme Asistanı", Icon: Sparkles },
   { id: "satis", label: "AI Satış Asistanı", Icon: Bot },
+  { id: "maliyet", label: "Kullanım ve Maliyet", Icon: ChartNoAxesCombined },
 ];
 const card = panel + " space-y-4 p-5";
 const hint = "text-xs leading-5 text-slate-500";
@@ -586,9 +590,19 @@ function Editor({ data, afterSave, tab, notify }) {
   );
 }
 export default function Page() {
+  return (
+    <Suspense fallback={<Busy />}>
+      <AiSettingsPage />
+    </Suspense>
+  );
+}
+function AiSettingsPage() {
+  const params = useSearchParams();
   const { user } = useAuth();
   const admin = user?.role === "Admin";
-  const [tab, setTab] = useState("openai");
+  const [tab, setTab] = useState(
+    params.get("tab") === "maliyet" ? "maliyet" : "openai",
+  );
   const [notice, notify] = useState("");
   const client = useQueryClient();
   const queryKey = ["yapay-zeka", user?.id];
@@ -632,13 +646,16 @@ export default function Page() {
             }}
           />
           <Notice message={notice} onClose={() => notify("")} />
-          <Editor
-            key={q.data.surum}
-            data={q.data}
-            afterSave={(d) => client.setQueryData(queryKey, d)}
-            tab={tab}
-            notify={notify}
-          />
+          {tab === "maliyet" && <AiCosts userId={user.id} />}
+          <div hidden={tab === "maliyet"}>
+            <Editor
+              key={q.data.surum}
+              data={q.data}
+              afterSave={(d) => client.setQueryData(queryKey, d)}
+              tab={tab}
+              notify={notify}
+            />
+          </div>
         </>
       )}
     </div>
