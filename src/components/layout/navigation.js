@@ -75,6 +75,12 @@ const aiMenu = [
     href: "/emlaklar/otomasyon",
     icon: Sparkles,
   },
+  {
+    label: "Yapay Zekâ Ayarları",
+    href: "/yapay-zeka-ayarlari",
+    icon: Settings,
+    adminOnly: true,
+  },
 ];
 const rezervasyonMenu = [
   {

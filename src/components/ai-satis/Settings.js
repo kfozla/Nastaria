@@ -29,7 +29,7 @@ import {
   ErrorBox,
 } from "./ui";
 
-function Status({ info }) {
+function Status({ info, admin }) {
   return (
     <section className={panel + " p-5"}>
       <Heading icon={ShieldCheck} title="Sunucu durumu">
@@ -57,9 +57,17 @@ function Status({ info }) {
         ))}
       </dl>
       <p className="mt-4 border-t border-slate-100 pt-3 text-xs leading-5 text-slate-500">
-        Sohbet izinleri sunucuda belirlenir. İzin durumunu Operasyon Merkezi’nde
-        müşteri konuşmasını açarak görebilirsiniz.
+        Sohbet izinleri Yapay Zekâ Ayarları bölümünden yönetilir. İzin durumunu
+        Operasyon Merkezi’nde müşteri konuşmasını açarak görebilirsiniz.
       </p>
+      {admin && (
+        <Link
+          href="/yapay-zeka-ayarlari"
+          className="mt-3 flex items-center gap-2 text-sm font-semibold text-blue-700"
+        >
+          <Settings2 size={16} /> Yapay Zekâ Ayarları <ArrowUpRight size={15} />
+        </Link>
+      )}
       <Link
         href="/ayarlar?tab=entegrasyonlar"
         className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-blue-700"
@@ -74,9 +82,9 @@ function validate(data, info) {
   if (!data.karsilama.trim()) return "Karşılama mesajı boş bırakılamaz.";
   if (channels.some((c) => data[c.key] === "Otomatik")) {
     if (!info.acik || !info.canli || !info.modelHazir)
-      return "Otomatik yanıt için sunucuda asistanı, canlı gönderimi ve model ayarlarını etkinleştirin.";
+      return "Otomatik yanıt için Yapay Zekâ Ayarları bölümünde asistanı, canlı gönderimi ve model ayarlarını etkinleştirin.";
     if (data.linkPaylas && !info.linkHazir)
-      return "Teklif adresini sunucuda tanımlayın veya link paylaşımını kapatın.";
+      return "Teklif adresini Yapay Zekâ Ayarları bölümünde tanımlayın veya link paylaşımını kapatın.";
   }
   return "";
 }
@@ -267,7 +275,7 @@ export default function Settings({ info, admin }) {
           </section>
         </fieldset>
         <aside className="min-w-0 space-y-5">
-          <Status info={info} />
+          <Status info={info} admin={admin} />
           <section className={panel + " p-5"}>
             <Heading icon={MessagesSquare} title="Karşılama mesajı">
               İlk selamlamada gönderilecek metin

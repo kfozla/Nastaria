@@ -77,7 +77,7 @@ export default function Simulator({ ready }) {
         deneyebilirsiniz.
       </p>
       {!ready && (
-        <ErrorBox error="Deneme için sunucuda model ve API anahtarı tanımlayın." />
+        <ErrorBox error="Deneme için Yapay Zekâ Ayarları bölümünde model ve API anahtarı tanımlayın." />
       )}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <section className={panel + " overflow-hidden"}>

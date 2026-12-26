@@ -201,7 +201,7 @@ export default function ChatAssistant({
                   )}
                   <p className="text-xs leading-5 text-slate-600">
                     {!data.izinli
-                      ? "Canlı işlem için sunucuda " +
+                      ? "Yapay Zekâ Ayarları bölümünde " +
                         chatKey(conversation) +
                         " sohbetine izin verilmeli."
                       : data.manuel
@@ -210,7 +210,7 @@ export default function ChatAssistant({
                           ? "Yanıtlar müşteriye doğrudan gönderilir. Personel mesaj yazdığında asistan durur."
                           : mode === "Öneri"
                             ? "Öneriyi düzenleyip sohbetten gönderebilirsiniz. Personel yanıtından sonra asistan durur."
-                            : "Kanal ve sunucu ayarlarını kontrol edin."}
+                            : "Kanal ve yapay zekâ ayarlarını kontrol edin."}
                   </p>
                   <ErrorBox error={handoff.error} />
                   {confirm === null ? (
