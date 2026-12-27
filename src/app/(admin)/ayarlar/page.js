@@ -33,6 +33,7 @@ import SikcaSorulanSorular from "@/components/ayarlar/sikcaSorulanSorular";
 import BankaHesaplari from "@/components/ayarlar/bankaHesaplari";
 import AnasayfaYonetimi from "@/components/ayarlar/anasayfaYonetimi";
 import InstagramEntegrasyonu from "@/components/ayarlar/instagramEntegrasyonu";
+import MetaAyarlari from "@/components/ayarlar/MetaAyarlari";
 import WhatsAppEntegrasyonu from "@/components/ayarlar/whatsappEntegrasyonu";
 
 const tabs = [
@@ -49,6 +50,7 @@ export default function AyarlarPage() {
   const [tab, setTab] = useState(
     params.get("tab") === "entegrasyonlar" ? "entegrasyonlar" : "isletme",
   );
+  const [metaSurum, setMetaSurum] = useState(0);
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -173,8 +175,9 @@ export default function AyarlarPage() {
       {tab === "banka" && <BankaHesaplari />}
       {tab === "entegrasyonlar" && (
         <div className="space-y-6">
+          <MetaAyarlari onSaved={setMetaSurum} />
           <InstagramEntegrasyonu />
-          <WhatsAppEntegrasyonu />
+          <WhatsAppEntegrasyonu key={metaSurum} />
         </div>
       )}
     </div>

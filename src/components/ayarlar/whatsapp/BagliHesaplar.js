@@ -36,7 +36,7 @@ export function BagliHesaplar({
               </div>
 
               <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-900">
+                <p className="break-all text-sm font-bold text-slate-900">
                   {account.displayPhoneNumber || account.phoneNumberId}
                 </p>
 
@@ -44,24 +44,30 @@ export function BagliHesaplar({
 
                 <p className="mt-1 flex items-center gap-1 text-xs text-emerald-600">
                   <CheckCircle2 size={13} />
-                  Hesap bağlı
+                  {account.isManual ? "Manuel token tanımlı" : "Hesap bağlı"}
                 </p>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => disconnect(account)}
-              disabled={isBusy}
-              className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
-            >
-              {disconnectingId === account.id ? (
-                <Loader2 size={16} className="animate-spin" />
-              ) : (
-                <Unlink size={16} />
-              )}
-              Bağlantıyı Kes
-            </button>
+            {account.isManual ? (
+              <span className="text-xs text-slate-600">
+                Meta ayarlarından yönetilir
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => disconnect(account)}
+                disabled={isBusy}
+                className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+              >
+                {disconnectingId === account.id ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <Unlink size={16} />
+                )}
+                Bağlantıyı Kes
+              </button>
+            )}
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-200 pt-4 sm:grid-cols-2">
@@ -85,7 +91,7 @@ export function BagliHesaplar({
               <p className="text-xs text-slate-500">Son bağlantı</p>
 
               <p className="mt-1 text-xs font-medium text-slate-700">
-                {formatDate(account.tokenUpdatedAt)}
+                {account.isManual ? "—" : formatDate(account.tokenUpdatedAt)}
               </p>
             </div>
 
@@ -93,7 +99,9 @@ export function BagliHesaplar({
               <p className="text-xs text-slate-500">Bağlantı türü</p>
 
               <p className="mt-1 text-xs font-medium text-slate-700">
-                Meta Embedded Signup
+                {account.isManual
+                  ? "Manuel erişim tokenı"
+                  : "Meta Embedded Signup"}
               </p>
             </div>
           </div>

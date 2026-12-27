@@ -21,6 +21,7 @@ export function useWhatsApp() {
   const [accounts, setAccounts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sdkReady, setSdkReady] = useState(false);
+  const [oauthKapali, setOauthKapali] = useState(false);
   const [signupConfig, setSignupConfig] = useState(null);
   const [connecting, setConnecting] = useState(false);
   const [disconnectingId, setDisconnectingId] = useState(null);
@@ -61,11 +62,18 @@ export function useWhatsApp() {
   const prepareSignup = useCallback(async () => {
     const config = await startWhatsAppOAuth();
 
+    if (!mountedRef.current) return;
+    setOauthKapali(config?.enabled === false);
+    if (config?.enabled === false) {
+      setSdkReady(false);
+      setSignupConfig(null);
+      return;
+    }
     if (!config?.state || !config?.appId || !config?.configId) {
       throw new Error("WhatsApp OAuth ayarları eksik.");
     }
 
-    await loadFacebookSDK(config.appId);
+    await loadFacebookSDK(config.appId, config.graphVersion);
 
     const prepared = {
       ...config,
@@ -432,6 +440,7 @@ export function useWhatsApp() {
   return {
     loading,
     sdkReady,
+    oauthKapali,
     signupConfig,
     connecting,
     disconnectingId,

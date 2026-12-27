@@ -17,6 +17,7 @@ export default function WhatsAppEntegrasyonu() {
   const {
     loading,
     sdkReady,
+    oauthKapali,
     signupConfig,
     connecting,
     disconnectingId,
@@ -129,8 +130,9 @@ export default function WhatsAppEntegrasyonu() {
           {/* Baglanti islemleri */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
             <p className="max-w-md text-xs leading-5 text-slate-500">
-              Meta hesabınız üzerinden işletmenizi ve WhatsApp Business
-              numaranızı yetkilendirin.
+              {oauthKapali
+                ? "OAuth girişi kapalı veya eksik. Manuel erişimi Meta ayarlarından yönetebilirsiniz."
+                : "Meta hesabınız üzerinden WhatsApp Business numaranızı yetkilendirin."}
             </p>
 
             <div className="flex flex-wrap gap-2">
@@ -158,13 +160,15 @@ export default function WhatsAppEntegrasyonu() {
                   <Link2 size={17} />
                 )}
 
-                {connecting
-                  ? "Bağlantı kuruluyor..."
-                  : !sdkReady
-                    ? "Hazırlanıyor..."
-                    : connectedAccounts.length > 0
-                      ? "Hesap Bağla / Yenile"
-                      : "WhatsApp Hesabını Bağla"}
+                {oauthKapali
+                  ? "OAuth kapalı"
+                  : connecting
+                    ? "Bağlantı kuruluyor..."
+                    : !sdkReady
+                      ? "Hazırlanıyor..."
+                      : connectedAccounts.length > 0
+                        ? "Hesap Bağla / Yenile"
+                        : "WhatsApp Hesabını Bağla"}
               </button>
             </div>
           </div>
@@ -181,8 +185,8 @@ export default function WhatsAppEntegrasyonu() {
           </p>
 
           <p className="mt-1 text-xs leading-5 text-slate-500">
-            WhatsApp hesabınız Meta üzerinden bağlanır. Şifreniz panelimizde
-            saklanmaz. Erişim belirteci sunucuda şifrelenerek korunur.
+            Aynı numarada önce OAuth bağlantısı kullanılır. Manuel token
+            yalnızca eşleşen numarada OAuth kaydı yoksa kullanılır.
           </p>
 
           <p className="mt-2 text-xs leading-5 text-slate-500">

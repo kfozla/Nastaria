@@ -1,5 +1,3 @@
-export const SDK_VERSION = "v27.0";
-
 export const STATE_MAX_AGE = 8 * 60 * 1000;
 
 export const SIGNUP_TIMEOUT = 9 * 60 * 1000;
@@ -8,7 +6,17 @@ export const RESULT_TIMEOUT = 15000;
 
 let sdkPromise = null;
 
-export function loadFacebookSDK(appId) {
+let sdkKey = "";
+export function loadFacebookSDK(appId, version = "v27.0") {
+  const key = String(appId) + "/" + version;
+  if (sdkPromise && sdkKey !== key) {
+    return Promise.reject(
+      new Error(
+        "Meta uygulaması veya sürümü değişti. Yeni giriş için sayfayı yenileyin.",
+      ),
+    );
+  }
+  sdkKey = key;
   if (sdkPromise) return sdkPromise;
 
   sdkPromise = new Promise((resolve, reject) => {
@@ -23,7 +31,7 @@ export function loadFacebookSDK(appId) {
           appId: String(appId),
           cookie: true,
           xfbml: false,
-          version: "v27.0",
+          version,
         });
 
         resolve(window.FB);
