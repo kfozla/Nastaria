@@ -1,4 +1,4 @@
-import Thumbnail from "@/components/common/Thumbnail";
+import VillaCover from "@/components/common/VillaCover";
 import Pagination from "@/components/common/Pagination";
 import Link from "next/link";
 import {
@@ -161,15 +161,12 @@ export function AramaSonuclari({
 
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100">
-                            <Thumbnail
-                              contain
-                              src={emlak.kapakFotografUrl}
-                              alt={emlak.emlakAdi}
-                            >
-                              <House size={23} className="text-slate-400" />
-                            </Thumbnail>
-                          </div>
+                          <VillaCover
+                            id={emlak.id}
+                            name={emlak.emlakAdi}
+                            src={emlak.kapakFotografUrl}
+                            preview={emlak.kapakOnizlemeUrl}
+                          />
 
                           <div className="min-w-0">
                             <p className="max-w-[200px] truncate text-sm font-bold text-slate-900">

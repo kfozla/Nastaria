@@ -1,5 +1,7 @@
 "use client";
 
+import VillaListSkeleton from "@/components/common/VillaListSkeleton";
+
 import PageBanner, {
   RefreshAction,
   BannerAction,
@@ -151,12 +153,13 @@ export default function RezervasyonlarPage() {
   // yeni API isteği gönderilmez.
   useEffect(() => {
     const timer = setTimeout(() => {
-      setAppliedFilters({
-        search: filters.search.trim(),
-        durum: filters.durum,
-        startDate: filters.startDate,
-        endDate: filters.endDate,
-      });
+      const next = { ...filters, search: filters.search.trim() };
+      // Avoid a second page request and a table remount at initial debounce.
+      setAppliedFilters((current) =>
+        Object.keys(EMPTY_FILTERS).every((key) => current[key] === next[key])
+          ? current
+          : next,
+      );
 
       setFiltersPending(false);
     }, 350);
@@ -491,13 +494,7 @@ export default function RezervasyonlarPage() {
 
         {/* Liste içeriği */}
         {loading || filtersPending ? (
-          <div className="flex min-h-[320px] flex-col items-center justify-center gap-3">
-            <Loader2 size={30} className="animate-spin text-blue-600" />
-
-            <p className="text-sm text-slate-500">
-              Rezervasyonlar yükleniyor...
-            </p>
-          </div>
+          <VillaListSkeleton label="Rezervasyonlar yükleniyor..." />
         ) : error ? (
           <div
             role="alert"

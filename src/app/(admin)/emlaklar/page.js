@@ -1,5 +1,7 @@
 "use client";
 
+import VillaListSkeleton from "@/components/common/VillaListSkeleton";
+
 import PageBanner, {
   RefreshAction,
   BannerAction,
@@ -446,11 +448,7 @@ export default function EmlaklarPage() {
 
         {/* Loading / Table */}
         {loading ? (
-          <div className="flex min-h-[300px] flex-col items-center justify-center gap-3">
-            <Loader2 size={30} className="animate-spin text-blue-600" />
-
-            <p className="text-sm text-slate-500">Emlaklar yükleniyor...</p>
-          </div>
+          <VillaListSkeleton label="Emlaklar yükleniyor..." />
         ) : (
           <EmlakTable
             emlaklar={displayedEmlaklar}

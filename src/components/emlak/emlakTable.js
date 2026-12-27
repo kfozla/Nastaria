@@ -1,6 +1,7 @@
 "use client";
 
-import Thumbnail from "@/components/common/Thumbnail";
+import VillaCover from "@/components/common/VillaCover";
+import "@/components/common/VillaList.css";
 import Pagination from "@/components/common/Pagination";
 import { useState } from "react";
 import Link from "next/link";
@@ -10,8 +11,8 @@ import {
   UsersRound,
   CalendarDays,
   Images,
-  Play,
-  Pause,
+  BedDouble,
+  Bath,
   Loader2,
 } from "lucide-react";
 import EmlakActions from "./emlakActions";
@@ -81,167 +82,126 @@ export default function EmlakTable({
           {yayinError}
         </div>
       )}
-      {/* Table */}
-
-      <div className="w-full overflow-x-auto pb-3">
-        <table className="w-full min-w-[900px] text-left">
-          <thead className="bg-slate-50">
-            <tr className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
-              <th className="px-6 py-4">Emlak</th>
-
-              <th className="px-6 py-4">Bölge</th>
-
-              <th className="px-6 py-4">Tip</th>
-
-              <th className="px-6 py-4">Kapasite</th>
-
-              <th className="px-6 py-4 text-center"> Fotoğraflar</th>
-
-              <th className="px-6 py-4">Takvim</th>
-
-              <th className="w-36 px-6 py-4 text-right">İşlemler</th>
-            </tr>
-          </thead>
-
-          <tbody className="divide-y divide-slate-100">
-            {emlaklar.map((emlak) => (
-              <tr
-                key={emlak.id}
-                className="transition-colors hover:bg-slate-50/70"
-              >
-                {/* Emlak */}
-
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-3">
-                    {/* Kapak Fotoğrafı */}
-
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100">
-                      <Thumbnail
-                        contain
-                        src={emlak.kapakFotografUrl}
-                        alt={emlak.emlakAdi + " kapak fotoğrafı"}
-                      >
-                        <House size={22} className="text-slate-400" />
-                      </Thumbnail>
-                    </div>
-
-                    {/* Emlak Bilgileri */}
-
-                    <div className="min-w-0">
-                      <Link
-                        href={`/emlaklar/${emlak.id}`}
-                        className="block max-w-[190px] truncate text-sm font-bold text-slate-900 hover:text-blue-600"
-                      >
-                        {emlak.emlakAdi}
-                      </Link>
-
-                      <p className="mt-1 text-xs text-slate-400">#{emlak.id}</p>
-                    </div>
-                  </div>
-                </td>
-
-                {/* Bölge */}
-
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-1.5 text-sm text-slate-600">
-                    <MapPin size={15} className="shrink-0 text-slate-400" />
-
-                    <span className="max-w-[150px] truncate">
-                      {emlak.bolgeAdi || "-"}
-                    </span>
-                  </div>
-                </td>
-
-                {/* Tip */}
-
-                <td className="px-6 py-4">
-                  <span className="inline-flex rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
-                    {emlak.emlakTipiAdi ?? emlak.emlakTipi ?? "-"}
-                  </span>
-                </td>
-
-                {/* Kapasite */}
-
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-1.5 text-sm text-slate-600">
-                    <UsersRound size={16} className="text-slate-400" />
-
-                    {emlak.kapasite ?? "-"}
-                  </div>
-                </td>
-
-                {/* Fotoğraflar */}
-
-                <td className="px-5 py-4">
-                  <div className="flex justify-center">
-                    <Link
-                      href={`/emlaklar/${emlak.id}/fotograflar`}
-                      title={`${emlak.emlakAdi || "Emlak"} fotoğraflarını yönet`}
-                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 px-3 text-xs font-semibold text-violet-700 transition hover:border-violet-300 hover:bg-violet-100"
-                    >
-                      <Images size={16} />
-                      Fotoğraflar
-                    </Link>
-                  </div>
-                </td>
-
-                {/* Takvim */}
-
-                <td className="px-5 py-4">
-                  <div className="flex justify-center">
-                    <Link
-                      href={`/emlaklar/${emlak.id}/takvim`}
-                      title={`${emlak.emlakAdi || "Emlak"} takvimini aç`}
-                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
-                    >
-                      <CalendarDays size={16} />
-                      Takvim
-                    </Link>
-                  </div>
-                </td>
-
-                {/* Actions */}
-                <td className="w-36 px-6 py-4 text-right">
-                  <div className="flex items-center justify-center gap-2">
-                    {(() => {
-                      const yayinda =
-                        yayinOverrides[emlak.id] ?? emlak.yayinda === true;
-                      const isUpdating = updatingId === emlak.id;
-                      return (
-                        <button
-                          type="button"
-                          onClick={() => handleYayinDurumu(emlak)}
-                          disabled={updatingId !== null}
-                          title={yayinda ? "Yayından kaldır" : "Yayına al"}
-                          aria-label={`${emlak.emlakAdi}: ${yayinda ? "Yayından kaldır" : "Yayına al"}`}
-                          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                            yayinda
-                              ? "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
-                              : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                          }`}
-                        >
-                          {isUpdating ? (
-                            <Loader2 size={17} className="animate-spin" />
-                          ) : yayinda ? (
-                            <Pause size={17} fill="currentColor" />
-                          ) : (
-                            <Play size={17} fill="currentColor" />
-                          )}
-                        </button>
-                      );
-                    })()}
-                    <EmlakActions
-                      emlak={emlak}
-                      onDelete={onDelete}
-                      onEdit={onEdit}
-                      onDetail={onDetail}
-                    />
-                  </div>
-                </td>
+      <div className="ns-villa-wrap">
+        <div className="ns-villa-scroll">
+          <table aria-label="Emlak listesi" className="ns-villa-list">
+            <thead>
+              <tr>
+                <th scope="col">Emlak</th>
+                <th scope="col">Bölge</th>
+                <th scope="col">Kapasite</th>
+                <th scope="col">Yayın</th>
+                <th scope="col">İşlemler</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {emlaklar.map((emlak) => {
+                const name = emlak.emlakAdi || "Emlak #" + emlak.id;
+                const live = yayinOverrides[emlak.id] ?? emlak.yayinda === true;
+                const action = live ? "Yayından kaldır" : "Yayına al";
+                const href = "/emlaklar/" + emlak.id;
+                return (
+                  <tr key={emlak.id}>
+                    <td>
+                      <div className="ns-villa-title">
+                        <VillaCover
+                          id={emlak.id}
+                          name={name}
+                          src={emlak.kapakFotografUrl}
+                          preview={emlak.kapakOnizlemeUrl}
+                        />
+                        <div className="min-w-0">
+                          <Link
+                            prefetch={false}
+                            href={href}
+                            className="ns-villa-name"
+                            title={name}
+                          >
+                            {name}
+                          </Link>
+                          <div className="ns-villa-sub">
+                            #{emlak.id} ·{" "}
+                            {emlak.emlakTipiAdi ?? emlak.emlakTipi ?? "—"}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="ns-villa-region flex items-center gap-1.5">
+                        <MapPin size={15} />
+                        {emlak.bolgeAdi || "—"}
+                      </div>
+                    </td>
+                    <td>
+                      <div className="ns-villa-stats">
+                        {[
+                          [UsersRound, "Kişi", emlak.kapasite],
+                          [BedDouble, "Yatak odası", emlak.yatakOdasiSayisi],
+                          [Bath, "Banyo", emlak.banyoSayisi],
+                        ].map(([Icon, label, value]) => (
+                          <span key={label} title={label}>
+                            <Icon size={16} aria-hidden="true" />
+                            <span className="sr-only">{label}</span>
+                            {value ?? "–"}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="ns-villa-publish">
+                      <button
+                        type="button"
+                        aria-label={name + ": " + action}
+                        title={action}
+                        disabled={updatingId !== null}
+                        onClick={() => handleYayinDurumu(emlak)}
+                        className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold ring-1 ring-inset transition disabled:opacity-60 ${
+                          live
+                            ? "bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100"
+                            : "bg-slate-100 text-slate-600 ring-slate-200 hover:bg-slate-200"
+                        }`}
+                      >
+                        {updatingId === emlak.id ? (
+                          <Loader2 size={13} className="animate-spin" />
+                        ) : (
+                          <span className="size-1.5 rounded-full bg-current" />
+                        )}
+                        {live ? "Yayında" : "Yayında değil"}
+                      </button>
+                    </td>
+                    <td className="ns-villa-tools">
+                      <div className="ns-villa-actions">
+                        <Link
+                          prefetch={false}
+                          className="ns-villa-quick"
+                          href={href + "/fotograflar"}
+                          title="Fotoğraflar"
+                          aria-label={name + " fotoğraflarını yönet"}
+                        >
+                          <Images size={17} />
+                        </Link>
+                        <Link
+                          prefetch={false}
+                          className="ns-villa-quick"
+                          href={href + "/takvim"}
+                          title="Takvim"
+                          aria-label={name + " takvimini aç"}
+                        >
+                          <CalendarDays size={17} />
+                        </Link>
+                        <EmlakActions
+                          emlak={emlak}
+                          onDelete={onDelete}
+                          onEdit={onEdit}
+                          onDetail={onDetail}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
 
         {/* Empty State */}
 

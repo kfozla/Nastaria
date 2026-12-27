@@ -1,7 +1,10 @@
 "use client";
 
 import Pagination from "@/components/common/Pagination";
-import { CalendarDays, House, Users } from "lucide-react";
+import VillaCover from "@/components/common/VillaCover";
+import "@/components/common/VillaList.css";
+import Link from "next/link";
+import { CalendarDays, MapPin, Moon, Users, Phone } from "lucide-react";
 import { getRezervasyonDurumu, getDurumClass } from "@/constants/rezervasyon";
 import { calculateNights, formatDate, formatMoney } from "@/utils/rezervasyon";
 import RezervasyonActions from "./rezervasyonActions";
@@ -18,152 +21,139 @@ export default function RezervasyonTable({
 }) {
   return (
     <>
-      {/* TABLE */}
-      <div className="w-full overflow-x-auto pb-3">
-        <table className="w-full min-w-[1200px] text-left">
-          <thead className="bg-slate-50">
-            <tr className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              <th className="px-5 py-4">Müşteri Adı</th>
-
-              <th className="px-5 py-4">Emlak</th>
-
-              <th className="px-5 py-4">Giriş Tarihi</th>
-
-              <th className="px-5 py-4">Çıkış Tarihi</th>
-
-              <th className="px-5 py-4 text-center">Gece</th>
-
-              <th className="px-5 py-4 text-center">Kişi</th>
-
-              <th className="px-5 py-4">Tutar</th>
-
-              <th className="px-5 py-4">Durum</th>
-
-              <th className="w-24 px-5 py-4 text-center">İşlemler</th>
-            </tr>
-          </thead>
-
-          <tbody className="divide-y divide-slate-100">
-            {reservations.map((item) => {
-              const girisTarihi = item.girisTarihi ?? item.baslangicTarihi;
-
-              const cikisTarihi = item.cikisTarihi ?? item.bitisTarihi;
-
-              const nights = calculateNights(girisTarihi, cikisTarihi);
-
-              const emlakName =
-                item.emlakAdi || `Emlak #${item.emlakId ?? "-"}`;
-
-              const musteriAdi =
-                item.musteriAdSoyad ||
-                [item.musteriAd, item.musteriSoyad].filter(Boolean).join(" ") ||
-                "-";
-
-              return (
-                <tr
-                  key={item.id}
-                  className="transition-colors hover:bg-slate-50/70"
-                >
-                  {/* Müşteri */}
-                  <td className="px-5 py-4">
-                    <div className="space-y-1">
+      <div className="ns-villa-wrap">
+        <div className="ns-villa-scroll">
+          <table
+            aria-label="Rezervasyon listesi"
+            className="ns-villa-list ns-villa-booking"
+          >
+            <thead>
+              <tr>
+                <th scope="col">Emlak</th>
+                <th scope="col">Müşteri</th>
+                <th scope="col">Konaklama</th>
+                <th scope="col" className="ns-villa-amount">
+                  Tutar
+                </th>
+                <th scope="col">Durum</th>
+                <th scope="col">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reservations.map((item) => {
+                const start = item.girisTarihi ?? item.baslangicTarihi;
+                const end = item.cikisTarihi ?? item.bitisTarihi;
+                const nights = calculateNights(start, end);
+                const name = item.emlakAdi || "Emlak #" + (item.emlakId ?? "–");
+                const guest =
+                  item.musteriAdSoyad ||
+                  [item.musteriAd, item.musteriSoyad]
+                    .filter(Boolean)
+                    .join(" ") ||
+                  "–";
+                const phone = String(item.telefon || "").trim();
+                const dial = phone.replace(/[^+0-9]/g, "");
+                return (
+                  <tr key={item.id}>
+                    <td>
+                      <div className="ns-villa-title">
+                        <VillaCover
+                          id={item.emlakId}
+                          name={name}
+                          src={item.kapakFotografUrl}
+                          preview={item.kapakOnizlemeUrl}
+                        />
+                        <div className="min-w-0">
+                          {item.emlakId && item.emlakAdi ? (
+                            <Link
+                              prefetch={false}
+                              href={"/emlaklar/" + item.emlakId}
+                              className="ns-villa-name"
+                              title={name}
+                            >
+                              {name}
+                            </Link>
+                          ) : (
+                            <span className="ns-villa-name">{name}</span>
+                          )}
+                          <div className="ns-villa-sub">
+                            <span title="Rezervasyon numarası">
+                              Rez. #{item.id}
+                            </span>
+                            {item.bolgeAdi && (
+                              <span className="inline-flex min-w-0 items-center gap-1">
+                                <MapPin size={12} className="shrink-0" />
+                                <span
+                                  className="max-w-28 truncate"
+                                  title={item.bolgeAdi}
+                                >
+                                  {item.bolgeAdi}
+                                </span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="ns-villa-customer">
                       <button
                         type="button"
                         onClick={() => onDetail(item)}
-                        className="cursor-pointer text-left text-sm font-semibold text-slate-800 transition hover:text-blue-600"
+                        className="ns-villa-name"
+                        title={guest}
                       >
-                        {musteriAdi}
+                        {guest}
                       </button>
-
-                      <p className="text-xs text-slate-400">
-                        Rezervasyon #{item.id}
-                      </p>
-                    </div>
-                  </td>
-
-                  {/* Emlak */}
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                        <House size={18} />
+                      {dial && (
+                        <a
+                          href={"tel:" + dial}
+                          className="ns-villa-phone ns-villa-sub"
+                        >
+                          <Phone size={12} />
+                          {phone}
+                        </a>
+                      )}
+                    </td>
+                    <td className="ns-villa-stay">
+                      <div className="whitespace-nowrap text-[13px] font-medium tabular-nums">
+                        <span className="sr-only">Giriş </span>
+                        {formatDate(start)}{" "}
+                        <span className="text-slate-400">–</span>{" "}
+                        <span className="sr-only">Çıkış </span>
+                        {formatDate(end)}
                       </div>
-
-                      <span className="max-w-[190px] truncate text-sm font-semibold text-slate-800">
-                        {emlakName}
+                      <div className="ns-villa-sub">
+                        <Moon size={13} />
+                        {nights ?? "–"} gece{" "}
+                        <Users size={14} className="ml-2" />
+                        {item.kisiSayisi ?? "–"} kişi
+                      </div>
+                    </td>
+                    <td className="ns-villa-amount">
+                      {formatMoney(item.toplamTutar ?? 0)}
+                    </td>
+                    <td>
+                      <span
+                        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-semibold ring-1 ring-inset ${getDurumClass(item.durum)}`}
+                      >
+                        <span className="size-1.5 rounded-full bg-current" />
+                        {getRezervasyonDurumu(item.durum)}
                       </span>
-                    </div>
-                  </td>
-
-                  {/* Giriş Tarihi */}
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-2 whitespace-nowrap text-sm text-slate-700">
-                      <CalendarDays
-                        size={16}
-                        className="shrink-0 text-emerald-500"
-                      />
-
-                      {formatDate(girisTarihi)}
-                    </div>
-                  </td>
-
-                  {/* Çıkış Tarihi */}
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-2 whitespace-nowrap text-sm text-slate-700">
-                      <CalendarDays
-                        size={16}
-                        className="shrink-0 text-orange-500"
-                      />
-
-                      {formatDate(cikisTarihi)}
-                    </div>
-                  </td>
-
-                  {/* Gece Sayısı */}
-                  <td className="px-5 py-4 text-center text-sm text-slate-700">
-                    {nights ?? "-"}
-                  </td>
-
-                  {/* Kişi Sayısı */}
-                  <td className="px-5 py-4">
-                    <div className="flex items-center justify-center gap-1.5 text-sm text-slate-700">
-                      <Users size={15} className="text-slate-400" />
-
-                      {item.kisiSayisi ?? "-"}
-                    </div>
-                  </td>
-
-                  {/* Tutar */}
-                  <td className="px-5 py-4 text-sm font-semibold text-slate-800">
-                    {formatMoney(item.toplamTutar ?? 0)}
-                  </td>
-
-                  {/* Durum */}
-                  <td className="px-5 py-4">
-                    <span
-                      className={`inline-flex whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${getDurumClass(
-                        item.durum,
-                      )}`}
-                    >
-                      {getRezervasyonDurumu(item.durum)}
-                    </span>
-                  </td>
-
-                  {/* İşlemler */}
-                  <td className="w-24 px-5 py-4">
-                    <div className="flex justify-center">
+                    </td>
+                    <td>
                       <RezervasyonActions
                         item={item}
                         onDetail={onDetail}
                         onAction={onAction}
                         disabled={actionLoading}
                       />
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
 
         {/* Boş Liste */}
         {reservations.length === 0 && (

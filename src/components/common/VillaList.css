@@ -1,0 +1,305 @@
+.ns-villa-wrap {
+  container-type: inline-size;
+  color: #334155;
+}
+.ns-villa-scroll {
+  max-height: none;
+  overflow: visible;
+}
+.ns-villa-list {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 14px;
+}
+.ns-villa-list th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f6f9fb;
+  color: #526479;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  padding: 14px 10px;
+  border-bottom: 1px solid #e9eef3;
+}
+.ns-villa-list td {
+  padding: 14px 10px;
+  vertical-align: middle;
+}
+.ns-villa-list th:first-child,
+.ns-villa-list td:first-child {
+  padding-left: 20px;
+}
+.ns-villa-list th:last-child,
+.ns-villa-list td:last-child {
+  text-align: right;
+  padding-right: 20px;
+}
+.ns-villa-list tbody tr + tr td {
+  border-top: 1px solid #edf1f5;
+}
+.ns-villa-list tbody tr:hover {
+  background-color: #f3fbfa;
+}
+.ns-villa-list tbody tr {
+  transition: background-color 0.15s;
+}
+.ns-villa-title {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.ns-villa-name {
+  display: block;
+  max-width: clamp(135px, 15cqw, 270px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  color: #172b46;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.ns-villa-name:hover {
+  color: #007d79;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ns-villa-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 12px;
+}
+.ns-villa-region {
+  max-width: 15cqw;
+  overflow-wrap: anywhere;
+}
+.ns-villa-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.ns-villa-quick {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: #496078;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+.ns-villa-quick:hover {
+  background: #e5f7f5;
+  color: #087b76;
+  border-color: #b6e4df;
+}
+.ns-villa-stats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: 600;
+}
+.ns-villa-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ns-villa-stats svg,
+.ns-villa-region svg {
+  color: #74869a;
+  flex-shrink: 0;
+}
+.ns-villa-list .ns-villa-amount {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ns-villa-phone {
+  font-variant-numeric: tabular-nums;
+}
+.ns-villa-phone:hover {
+  color: #0f766e;
+}
+
+@container (max-width: 1090px) {
+  .ns-villa-list th,
+  .ns-villa-list td {
+    padding-inline: 8px;
+  }
+  .ns-villa-title {
+    gap: 10px;
+  }
+  .ns-villa-list th:first-child,
+  .ns-villa-list td:first-child {
+    padding-left: 14px;
+  }
+  .ns-villa-list th:last-child,
+  .ns-villa-list td:last-child {
+    padding-right: 14px;
+  }
+  .ns-villa-stats {
+    gap: 10px;
+  }
+  .ns-villa-booking .ns-villa-name {
+    max-width: 12cqw;
+  }
+  .ns-villa-booking .ns-villa-title {
+    gap: 8px;
+  }
+  .ns-villa-booking .ns-villa-sub {
+    flex-wrap: wrap;
+  }
+  .ns-villa-booking .ns-villa-phone {
+    overflow-wrap: anywhere;
+  }
+  .ns-villa-booking td {
+    font-size: 13px;
+  }
+}
+@container (max-width: 948px) {
+  .ns-villa-scroll {
+    overflow: visible;
+    max-height: none;
+  }
+  .ns-villa-list,
+  .ns-villa-list tbody,
+  .ns-villa-list td {
+    display: block;
+  }
+  .ns-villa-list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ns-villa-list tbody {
+    display: grid;
+    gap: 12px;
+    background: #f7f9fb;
+    padding: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  }
+  .ns-villa-list tbody tr {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 15px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px 8px;
+    align-items: center;
+  }
+  .ns-villa-list tbody tr td,
+  .ns-villa-list tbody tr + tr td {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .ns-villa-list .ns-villa-name,
+  .ns-villa-list.ns-villa-booking .ns-villa-name {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .ns-villa-list .ns-villa-sub {
+    flex-wrap: wrap;
+  }
+  .ns-villa-region {
+    max-width: none;
+    font-size: 13px;
+  }
+  .ns-villa-stats {
+    gap: 13px;
+    font-size: 13px;
+  }
+  .ns-villa-list td:first-child,
+  .ns-villa-list td:last-child {
+    grid-column: 1/-1;
+  }
+  .ns-villa-list tbody tr td:first-child,
+  .ns-villa-list tbody tr td:last-child {
+    padding-inline: 0;
+  }
+  .ns-villa-list.ns-villa-booking tbody tr td:last-child {
+    border-top: 1px solid #edf1f5;
+    padding-top: 12px;
+  }
+  .ns-villa-list .ns-villa-actions {
+    gap: 9px;
+  }
+  .ns-villa-list .ns-villa-publish {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: start;
+  }
+  .ns-villa-list tbody tr .ns-villa-tools {
+    grid-column: 2;
+    grid-row: 3;
+    border-top: 0;
+    padding-top: 0;
+  }
+  .ns-villa-list .ns-villa-tools .ns-villa-actions {
+    margin-left: auto;
+    width: max-content;
+  }
+  .ns-villa-booking .ns-villa-customer,
+  .ns-villa-booking .ns-villa-stay {
+    grid-column: 1/-1;
+  }
+  .ns-villa-booking .ns-villa-customer,
+  .ns-villa-booking .ns-villa-stay {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .ns-villa-booking .ns-villa-customer .ns-villa-sub,
+  .ns-villa-booking .ns-villa-stay .ns-villa-sub {
+    margin-top: 0;
+  }
+  .ns-villa-booking .ns-villa-amount {
+    text-align: left;
+  }
+}
+@container (max-width: 355px) {
+  .ns-villa-list tbody {
+    padding: 8px;
+  }
+  .ns-villa-list tbody tr {
+    padding: 12px;
+  }
+  .ns-villa-list .ns-villa-publish,
+  .ns-villa-list tbody tr .ns-villa-tools {
+    grid-row: auto;
+    grid-column: 1/-1;
+  }
+  .ns-villa-list:not(.ns-villa-booking) td:nth-child(2) {
+    grid-column: 1/-1;
+  }
+  .ns-villa-list .ns-villa-publish {
+    grid-row: 3;
+    grid-column: 2;
+    justify-self: end;
+  }
+  .ns-villa-list .ns-villa-stats {
+    gap: 8px;
+  }
+
+  .ns-villa-list .ns-villa-tools .ns-villa-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
