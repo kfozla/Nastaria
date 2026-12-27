@@ -2,6 +2,8 @@ import { EMLAK_TIPLERI } from "@/constants/emlak";
 
 export const createInitialFilters = () => ({
   giris: "",
+  maxFiyat: "",
+  fiyatTuru: "toplam",
   cikis: "",
   bolgeId: "",
   emlakTipi: "",
@@ -36,6 +38,7 @@ export function normalizeEmlak(item) {
     kapakFotografUrl: item.kapakFotografUrl ?? null,
     bosluklar: Array.isArray(item.bosluklar)
       ? item.bosluklar.map((bosluk) => ({
+          fiyat: bosluk.fiyat ?? null,
           giris: bosluk.giris,
           cikis: bosluk.cikis,
           geceSayisi: Number(bosluk.geceSayisi ?? 0),
@@ -58,6 +61,18 @@ export function daysBetween(start, end) {
   const startMs = Date.parse(`${start}T00:00:00Z`);
   const endMs = Date.parse(`${end}T00:00:00Z`);
   return Math.round((endMs - startMs) / 86400000);
+}
+
+// Kabul edilen örnekler: 10000, 10.000, 10.000,50 ve 10000.50.
+export function parseMaxPrice(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  const amount = /^[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})?$/.test(raw)
+    ? raw.replaceAll(".", "").replace(",", ".")
+    : raw.replace(",", ".");
+  if (!/^\d{1,14}(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0)
+    return false;
+  return amount;
 }
 
 export function buildQuery(filters) {
@@ -83,6 +98,12 @@ export function buildQuery(filters) {
     if (filters[key] !== "" && filters[key] != null) {
       result[key] = filters[key];
     }
+  }
+
+  const amount = parseMaxPrice(filters.maxFiyat);
+  if (amount) {
+    result.maxFiyat = amount;
+    result.fiyatTuru = filters.fiyatTuru;
   }
 
   if (filters.ozellikIds.length) {

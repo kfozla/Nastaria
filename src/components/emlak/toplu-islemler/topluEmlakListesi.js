@@ -1,8 +1,10 @@
 "use client";
 
+import VillaSelectionTable from "@/components/emlak/VillaSelectionTable";
+import VillaListSkeleton from "@/components/common/VillaListSkeleton";
 import { scheduleRequest } from "@/utils/scheduleRequest";
 import { useEffect, useState } from "react";
-import { Search, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   getTopluEmlaklar,
   getTopluIslemError,
@@ -77,7 +79,7 @@ export default function TopluEmlakListesi({
   return (
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
-        <div className="flex items-center gap-2 rounded-xl border border-slate-200 px-3">
+        <div className="flex max-w-full items-center gap-2 rounded-xl border border-slate-200 px-3">
           <Search size={18} className="text-slate-400" />
           <input
             value={ara}
@@ -92,73 +94,18 @@ export default function TopluEmlakListesi({
       </div>
       {error && <p className="p-4 text-sm text-red-600">{error}</p>}
       {loading ? (
-        <div className="flex justify-center p-12">
-          <Loader2 className="animate-spin text-blue-600" />
-        </div>
+        <VillaListSkeleton label="Emlaklar yükleniyor..." />
       ) : (
         !error && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs text-slate-500">
-                <tr>
-                  <th className="p-4">
-                    <input
-                      type="checkbox"
-                      aria-label="Bu sayfadaki villaları seç"
-                      checked={allChecked}
-                      disabled={disabled || !rows.length}
-                      onChange={togglePage}
-                    />
-                  </th>
-                  {["Emlak adı", "Tip", "Bölge", "Kapasite", "Yayın"].map(
-                    (title) => (
-                      <th key={title} className="p-4">
-                        {title}
-                      </th>
-                    ),
-                  )}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    className={
-                      selectedIds.includes(row.id)
-                        ? "bg-blue-50/60"
-                        : "hover:bg-slate-50"
-                    }
-                  >
-                    <td className="p-4">
-                      <input
-                        type="checkbox"
-                        aria-label={row.ad}
-                        disabled={disabled}
-                        checked={selectedIds.includes(row.id)}
-                        onChange={() => toggleVilla(row.id)}
-                      />
-                    </td>
-                    <td className="p-4 font-semibold text-slate-800">
-                      {row.ad}
-                    </td>
-                    <td className="p-4">{row.tip}</td>
-                    <td className="p-4">{row.bolge}</td>
-                    <td className="p-4">{row.kapasite}</td>
-                    <td className="p-4">
-                      {row.yayinda ? "Yayında" : "Kapalı"}
-                    </td>
-                  </tr>
-                ))}
-                {!rows.length && (
-                  <tr>
-                    <td colSpan={6} className="p-8 text-center text-slate-400">
-                      Emlak bulunamadı.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <VillaSelectionTable
+            rows={rows}
+            bulk
+            selectedIds={selectedIds}
+            toggle={toggleVilla}
+            allChecked={allChecked}
+            togglePage={togglePage}
+            disabled={disabled}
+          />
         )
       )}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 p-4 text-sm">

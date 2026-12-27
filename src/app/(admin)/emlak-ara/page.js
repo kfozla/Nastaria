@@ -5,6 +5,7 @@ import {
   normalizeEmlak,
   daysBetween,
   buildQuery,
+  parseMaxPrice,
 } from "@/components/emlak/arama/aramaVerisi";
 import { AramaFiltreleri } from "@/components/emlak/arama/AramaFiltreleri";
 import { AramaSonuclari } from "@/components/emlak/arama/AramaSonuclari";
@@ -186,6 +187,18 @@ export default function EmlakAraPage() {
 
   const handleSearch = (event) => {
     event.preventDefault();
+
+    const amount = parseMaxPrice(filters.maxFiyat);
+    if (amount === false) {
+      setError(
+        "Geçerli bir üst sınır girin. Örneğin 10.000 veya 10.000,50 TL.",
+      );
+      return;
+    }
+    if (amount && (!filters.giris || !filters.cikis)) {
+      setError("Fiyat filtresi için giriş ve çıkış tarihlerini seçin.");
+      return;
+    }
 
     if (Boolean(filters.giris) !== Boolean(filters.cikis)) {
       setError("Giriş ve çıkış tarihlerini birlikte seçmelisiniz.");
@@ -373,6 +386,7 @@ export default function EmlakAraPage() {
 
       <AramaSonuclari
         loading={loading}
+        applied={appliedFilters}
         gapSearchActive={gapSearchActive}
         totalCount={totalCount}
         totalGapsOnPage={totalGapsOnPage}
@@ -382,7 +396,6 @@ export default function EmlakAraPage() {
         error={error}
         allVisibleSelected={allVisibleSelected}
         toggleVisible={toggleVisible}
-        visibleIds={visibleIds}
         visibleEmlaklar={visibleEmlaklar}
         selectedIds={selectedIds}
         toggleSelected={toggleSelected}
@@ -403,56 +416,58 @@ export default function EmlakAraPage() {
 
       {/* SELECTION BAR */}
 
-      <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 px-5 py-4 shadow-lg backdrop-blur sm:px-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-            <CheckSquare2 size={20} />
+      {selectedIds.length > 0 && (
+        <div className="sm:sticky sm:bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 px-3 py-4 shadow-lg backdrop-blur sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <CheckSquare2 size={20} />
+            </div>
+
+            <div>
+              <p className="text-sm font-bold text-slate-900">
+                {selectedIds.length} emlak seçildi
+              </p>
+
+              <p className="text-xs text-slate-500">
+                {gapSearchActive
+                  ? "Kısa konaklama teklifinde bağlantı tarihsiz oluşturulur."
+                  : "Seçimler sayfalar arasında korunur."}
+              </p>
+            </div>
           </div>
 
-          <div>
-            <p className="text-sm font-bold text-slate-900">
-              {selectedIds.length} emlak seçildi
-            </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleClearSelection}
+              disabled={!selectedIds.length || creatingLink}
+              className="h-10 rounded-xl border border-slate-200 px-2 sm:px-4 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+            >
+              Seçimi Temizle
+            </button>
 
-            <p className="text-xs text-slate-500">
-              {gapSearchActive
-                ? "Boşluk tarihli teklif bağlantısını sonraki aşamada ekleyeceğiz."
-                : "Seçimler sayfalar arasında korunur."}
-            </p>
+            <button
+              type="button"
+              onClick={handleCreateLink}
+              disabled={
+                selectedIds.length === 0 ||
+                selectedIds.length > 50 ||
+                creatingLink ||
+                loading
+              }
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-2 sm:px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {creatingLink ? (
+                <Loader2 size={17} className="animate-spin" />
+              ) : (
+                <Link2 size={17} />
+              )}
+
+              {creatingLink ? "Oluşturuluyor..." : "Link Oluştur"}
+            </button>
           </div>
         </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleClearSelection}
-            disabled={!selectedIds.length || creatingLink}
-            className="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
-          >
-            Seçimi Temizle
-          </button>
-
-          <button
-            type="button"
-            onClick={handleCreateLink}
-            disabled={
-              selectedIds.length === 0 ||
-              selectedIds.length > 50 ||
-              creatingLink ||
-              loading
-            }
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {creatingLink ? (
-              <Loader2 size={17} className="animate-spin" />
-            ) : (
-              <Link2 size={17} />
-            )}
-
-            {creatingLink ? "Oluşturuluyor..." : "Link Oluştur"}
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

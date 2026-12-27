@@ -134,15 +134,62 @@ export function AramaFiltreleri({
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <FeaturesDropdown
-            features={features}
-            selectedIds={filters.ozellikIds}
-            onChange={(value) => changeFilter("ozellikIds", value)}
-          />
+          <div className="min-w-0 sm:col-span-2">
+            <FeaturesDropdown
+              features={features}
+              selectedIds={filters.ozellikIds}
+              onChange={(value) => changeFilter("ozellikIds", value)}
+            />
+            <p className="mt-2 text-xs text-slate-500">
+              Seçilen özelliklerin tümü aranır.
+            </p>
+          </div>
+          <div className="min-w-0 sm:col-span-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <FilterField label="En yüksek fiyat (TL)" id="maxFiyat">
+                <input
+                  id="maxFiyat"
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="Üst sınır yok"
+                  value={filters.maxFiyat}
+                  aria-describedby="fiyat-aciklama"
+                  onChange={(e) => changeFilter("maxFiyat", e.target.value)}
+                  className={inputClass}
+                />
+              </FilterField>
+              <fieldset>
+                <legend className="mb-2 text-xs font-semibold text-slate-600">
+                  Fiyat türü
+                </legend>
+                <div className="flex h-11 rounded-xl border border-slate-200 bg-slate-50 p-1">
+                  {[
+                    ["gecelik", "Gecelik"],
+                    ["toplam", "Toplam"],
+                  ].map(([value, title]) => (
+                    <button
+                      type="button"
+                      key={value}
+                      aria-pressed={filters.fiyatTuru === value}
+                      onClick={() => changeFilter("fiyatTuru", value)}
+                      className={`flex-1 rounded-lg text-xs font-semibold transition ${filters.fiyatTuru === value ? "bg-teal-700 text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                    >
+                      {title}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+            <p
+              id="fiyat-aciklama"
+              className="mt-2 text-xs leading-5 text-slate-500"
+            >
+              {filters.fiyatTuru === "gecelik"
+                ? "Her gece ayrı değerlendirilir. Temizlik ücreti limite dahil edilmez."
+                : "Toplama takvim indirimleri ve varsa temizlik ücreti dahildir. Depozito hariçtir."}
+            </p>
+          </div>
         </div>
-        <p className="text-[11px] text-slate-400">
-          Seçilen özelliklerin tümüne sahip emlaklar bulunur.
-        </p>
 
         {/* Kısa süreli konaklama / Boşluk Avcısı */}
         <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 sm:p-5">
