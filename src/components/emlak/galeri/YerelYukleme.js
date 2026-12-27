@@ -96,7 +96,7 @@ export function YerelYukleme({
                 <img
                   src={item.previewUrl}
                   alt={item.file.name}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
 
                 <button
@@ -119,7 +119,9 @@ export function YerelYukleme({
           {uploading && (
             <div className="mt-5">
               <div className="mb-2 flex justify-between text-xs font-medium text-slate-600">
-                <span>Yükleniyor...</span>
+                <span>
+                  {progress === 100 ? "Fotoğraflar işleniyor…" : "Yükleniyor…"}
+                </span>
                 <span>{progress}%</span>
               </div>
 

@@ -27,10 +27,6 @@ import {
 } from "@/app/services/emlakFotograf.service";
 import DrivePhotos from "./drive/DrivePhotos";
 
-// Backend dosya yolları: /uploads/emlaklar/12/abc.jpg
-// NEXT_PUBLIC_API_URL örneğin:
-// http://localhost:5007/api
-
 export default function EmlakFotografGalerisi({
   emlakId,
   driveEnabled = false,
@@ -105,6 +101,29 @@ export default function EmlakFotografGalerisi({
       loadVersion.current = null;
     };
   }, [loadPhotos]);
+
+  // Refresh expired signed URLs without resetting unsaved drag-and-drop changes.
+  const lastRenewal = useRef(0);
+  const renewLinks = async () => {
+    if (Date.now() - lastRenewal.current < 30000) return;
+    lastRenewal.current = Date.now();
+    const version = loadVersion.current;
+    try {
+      const fresh = await getEmlakFotograflar(emlakId);
+      if (version !== loadVersion.current) return;
+      const byId = new Map(fresh.map((item) => [item.id, item]));
+      setPhotos((items) =>
+        items.map((item) => {
+          const next = byId.get(item.id);
+          return next
+            ? { ...item, ortaUrl: next.ortaUrl, dosyaYolu: next.dosyaYolu }
+            : item;
+        }),
+      );
+    } catch {
+      setError("Fotoğraf bağlantıları yenilenemedi. Galeriyi yenileyin.");
+    }
+  };
 
   const previewUrlsRef = useRef(new Set());
 
@@ -192,24 +211,51 @@ export default function EmlakFotografGalerisi({
     setError("");
     setSuccess("");
 
+    const total = pendingFiles.reduce((sum, item) => sum + item.file.size, 0);
+    let completed = 0;
+    let sent = 0;
     try {
-      await uploadEmlakFotograflar(
-        emlakId,
-        pendingFiles.map((item) => item.file),
-        (event) => {
-          if (event.total) {
-            setProgress(Math.round((event.loaded * 100) / event.total));
-          }
-        },
-      );
-
-      clearPending();
-
+      // Keep multipart bodies small and preserve gallery order across requests.
+      while (completed < pendingFiles.length) {
+        const batch = [];
+        let bytes = 0;
+        for (const item of pendingFiles.slice(completed)) {
+          if (batch.length === 4 || bytes + item.file.size > 15 * 1024 * 1024)
+            break;
+          batch.push(item);
+          bytes += item.file.size;
+        }
+        await uploadEmlakFotograflar(
+          emlakId,
+          batch.map((item) => item.file),
+          (event) => {
+            if (event.total) {
+              setProgress(
+                Math.round(
+                  ((sent + (bytes * event.loaded) / event.total) * 100) / total,
+                ),
+              );
+            }
+          },
+        );
+        completed += batch.length;
+        sent += bytes;
+        for (const item of batch) {
+          URL.revokeObjectURL(item.previewUrl);
+          previewUrlsRef.current.delete(item.previewUrl);
+        }
+        setPendingFiles(pendingFiles.slice(completed));
+      }
       setSuccess("Fotoğraflar başarıyla yüklendi.");
-
       await loadPhotos();
     } catch (err) {
-      setError(err.response?.data?.message || "Fotoğraflar yüklenemedi.");
+      await loadPhotos();
+      const detail =
+        err.response?.data?.message ||
+        "Yükleme doğrulanamadı. Tekrar denemeden önce galeriyi kontrol et.";
+      setError(
+        completed ? completed + " fotoğraf kaydedildi. " + detail : detail,
+      );
     } finally {
       setUploading(false);
       setProgress(0);
@@ -439,6 +485,7 @@ export default function EmlakFotografGalerisi({
 
       {/* Gallery */}
       <FotografListesi
+        renewLinks={renewLinks}
         photos={photos}
         loadPhotos={loadPhotos}
         busy={busy}

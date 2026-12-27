@@ -28,7 +28,7 @@ export function Thumbnail({ file }) {
         encodeURIComponent(file.id)
       }
       onError={() => setFailed(true)}
-      className="size-full object-cover transition duration-300 group-hover:scale-105"
+      className="size-full object-contain"
     />
   );
 }

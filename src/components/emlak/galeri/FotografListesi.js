@@ -1,4 +1,6 @@
+import { useRef, useState } from "react";
 import {
+  X,
   Images,
   Star,
   Trash2,
@@ -12,6 +14,7 @@ import { getPhotoUrl } from "@/components/emlak/galeri/fotografUtils";
 
 export function FotografListesi({
   photos,
+  renewLinks,
   loadPhotos,
   busy,
   changedOrder,
@@ -29,6 +32,18 @@ export function FotografListesi({
   reorderLocal,
   setDeleteTarget,
 }) {
+  const dialog = useRef(null);
+  const [activeId, setActiveId] = useState(null);
+  const activeIndex = photos.findIndex((item) => item.id === activeId);
+  const active = photos[activeIndex];
+  const step = (offset) => {
+    if (photos.length) {
+      setActiveId(
+        photos[(activeIndex + offset + photos.length) % photos.length].id,
+      );
+    }
+  };
+
   return (
     <section
       id="villa-galeri"
@@ -149,13 +164,26 @@ export function FotografListesi({
                   }`}
                 >
                   <div className="relative aspect-[4/3] bg-slate-100">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={getPhotoUrl(photo.dosyaYolu)}
-                      alt={`Emlak fotoğrafı ${index + 1}`}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
+                    <button
+                      type="button"
+                      aria-label={`Fotoğraf ${index + 1} büyüt`}
+                      className="block size-full cursor-zoom-in focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
+                      onClick={() => {
+                        setActiveId(photo.id);
+                        dialog.current.showModal();
+                      }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={getPhotoUrl(photo.ortaUrl || photo.dosyaYolu)}
+                        alt={`Emlak fotoğrafı ${index + 1}`}
+                        draggable={false}
+                        decoding="async"
+                        loading={index < 2 ? "eager" : "lazy"}
+                        onError={renewLinks}
+                        className="size-full object-contain"
+                      />
+                    </button>
 
                     <div className="absolute left-2 top-2 flex items-center gap-2">
                       <span className="rounded-lg bg-black/60 px-2 py-1 text-xs font-semibold text-white">
@@ -236,6 +264,63 @@ export function FotografListesi({
           </>
         )}
       </div>
+      <dialog
+        ref={dialog}
+        aria-label="Fotoğraf önizleme"
+        onClose={() => setActiveId(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current.close();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") step(-1);
+          if (event.key === "ArrowRight") step(1);
+        }}
+        className="fixed inset-0 m-auto w-[94vw] max-w-6xl overflow-hidden rounded-xl bg-slate-950 text-white backdrop:bg-black/80"
+      >
+        <div className="flex items-center gap-2 px-4 py-2">
+          <span className="mr-auto text-sm" aria-live="polite">
+            {activeIndex + 1} / {photos.length}
+          </span>
+          {photos.length > 1 && (
+            <>
+              <button
+                type="button"
+                className="rounded-lg p-2 hover:bg-white/15"
+                aria-label="Önceki fotoğraf"
+                onClick={() => step(-1)}
+              >
+                <ArrowLeft size={20} />
+              </button>
+              <button
+                type="button"
+                className="rounded-lg p-2 hover:bg-white/15"
+                aria-label="Sonraki fotoğraf"
+                onClick={() => step(1)}
+              >
+                <ArrowRight size={20} />
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            className="rounded-lg p-2 hover:bg-white/15"
+            aria-label="Önizlemeyi kapat"
+            onClick={() => dialog.current.close()}
+          >
+            <X size={20} />
+          </button>
+        </div>
+        {active && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={active.id}
+            src={getPhotoUrl(active.dosyaYolu)}
+            onError={renewLinks}
+            alt={`Emlak fotoğrafı ${activeIndex + 1}`}
+            className="h-[76dvh] w-full object-scale-down"
+          />
+        )}
+      </dialog>
     </section>
   );
 }

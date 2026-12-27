@@ -163,6 +163,7 @@ export function AramaSonuclari({
                         <div className="flex items-center gap-3">
                           <div className="flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100">
                             <Thumbnail
+                              contain
                               src={emlak.kapakFotografUrl}
                               alt={emlak.emlakAdi}
                             >

@@ -15,6 +15,7 @@ export async function uploadEmlakFotograflar(emlakId, files, onUploadProgress) {
   }
 
   const response = await apiClient.post(base(emlakId), formData, {
+    timeout: 180000,
     onUploadProgress,
   });
 
