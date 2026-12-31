@@ -1,5 +1,6 @@
 "use client";
 
+import { SeoDetail } from "@/components/seo/SeoEditor";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -51,6 +52,7 @@ export default function EmlakDetailPage() {
         }
 
         setEmlak(item);
+        if (window.location.hash === "#seo") setActiveTab("seo");
         setLoading(false);
 
         // Yardımcı kayıtlar birbirinden bağımsız yüklensin.
@@ -196,6 +198,7 @@ export default function EmlakDetailPage() {
       <EmlakDetailHeader emlak={emlak} bolgeAdi={bolgeAdi} />
 
       <EmlakDetailTabs activeTab={activeTab} onTabChange={setActiveTab}>
+        {activeTab === "seo" && <SeoDetail villa={emlak} />}
         {activeTab === "overview" && (
           <EmlakOverview emlak={emlak} bolgeAdi={bolgeAdi} sahip={sahip} />
         )}

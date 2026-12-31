@@ -24,6 +24,7 @@ const poolSchema = z.object({
 
 export const emlakSchema = z
   .object({
+    seo: z.record(z.string(), z.unknown()).optional(),
     emlakAdi: z.string().trim().min(2, "Emlak adı en az 2 karakter olmalıdır."),
     emlakTipi: z
       .number({ error: "Emlak tipi seçiniz." })

@@ -1,5 +1,6 @@
 "use client";
 
+import { SeoEditor } from "@/components/seo/SeoEditor";
 import { extractList } from "@/utils/apiResponse";
 import { inputClass, FieldError } from "@/components/emlak/form/formAlanlari";
 import { TemelBilgiler } from "@/components/emlak/form/TemelBilgiler";
@@ -429,6 +430,7 @@ export default function EmlakForm({
             bırakabilirsiniz.
           </p>
         </FormSection>
+        <SeoEditor emlakId={emlakId} />
         {automation && submitError && (
           <p role="alert" className="text-red-700">
             {submitError}

@@ -397,6 +397,7 @@ function Editor({ data, afterSave, tab, notify }) {
               {input("model", "Varsayılan model", "gpt-5.4-mini")}
               <div className={grid}>
                 {input("villaModel", "Villa Ekleme Asistanı", p.model)}
+                {input("seoModel", "Villa SEO", p.model)}
                 {input("satisModel", "AI Satış Asistanı", p.model)}
               </div>
               <p className={hint}>

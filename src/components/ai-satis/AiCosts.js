@@ -46,6 +46,7 @@ const usd = new Intl.NumberFormat("tr-TR", {
 });
 const money = (v) => (v > 0 && v < 0.000001 ? "< $0,000001" : usd.format(v));
 const label = {
+  VillaSeo: "Villa SEO",
   VillaBilgi: "Villa bilgileri",
   VillaFiyat: "Villa fiyatları",
   VillaTakvim: "Villa takvimi",
@@ -183,7 +184,7 @@ function Chart({ data }) {
             </strong>
             <span className="flex items-center gap-2">
               <i className="size-2 rounded-full bg-teal-500" />
-              Villa {format(focus.a)}
+              Villa ve SEO {format(focus.a)}
             </span>
             <span className="flex items-center gap-2">
               <i className="size-2 rounded-full bg-blue-600" />
@@ -467,12 +468,10 @@ function PriceEditor({ data, onClose, onSaved }) {
 }
 function Breakdown({ rows }) {
   const [mode, setMode] = useState("kaynak");
-  const groups = [...new Set(rows.map((r) => r[mode]))]
-    .sort()
-    .map((k) => ({
-      name: mode === "kaynak" ? label[k] || k : k,
-      list: rows.filter((r) => r[mode] === k),
-    }));
+  const groups = [...new Set(rows.map((r) => r[mode]))].sort().map((k) => ({
+    name: mode === "kaynak" ? label[k] || k : k,
+    list: rows.filter((r) => r[mode] === k),
+  }));
   return (
     <section className={card}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -627,7 +626,7 @@ export default function AiCosts({ userId }) {
           onSaved={saved}
         />
       )}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Stat
           icon={current ? CalendarDays : Activity}
           title={current ? "Bugün" : "API çağrıları"}
@@ -641,10 +640,15 @@ export default function AiCosts({ userId }) {
           sub={num(tokens(rows)) + " token · " + num(d.toplam.adet) + " çağrı"}
         />
         {[
-          [true, "Villa Ekleme Asistanı", Sparkles],
-          [false, "AI Satış Asistanı", Bot],
-        ].map(([isVilla, name, Icon]) => {
-          const part = rows.filter((r) => villa(r) === isVilla);
+          [
+            (r) => villa(r) && r.kaynak !== "VillaSeo",
+            "Villa Ekleme Asistanı",
+            Sparkles,
+          ],
+          [(r) => r.kaynak === "VillaSeo", "Villa SEO", Sparkles],
+          [(r) => !villa(r), "AI Satış Asistanı", Bot],
+        ].map(([matches, name, Icon]) => {
+          const part = rows.filter(matches);
           return (
             <Stat
               key={name}

@@ -1,6 +1,12 @@
 "use client";
 
-import { LayoutDashboard, ListChecks, Waves, MapPinned } from "lucide-react";
+import {
+  LayoutDashboard,
+  ListChecks,
+  Waves,
+  MapPinned,
+  Globe2,
+} from "lucide-react";
 
 const tabs = [
   {
@@ -23,6 +29,7 @@ const tabs = [
     label: "Konum",
     icon: MapPinned,
   },
+  { id: "seo", label: "SEO ve Arama Görünümü", icon: Globe2 },
 ];
 
 export default function EmlakDetailTabs({ activeTab, onTabChange, children }) {

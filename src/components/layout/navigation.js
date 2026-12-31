@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Globe2,
   LayoutDashboard,
   House,
   CalendarDays,
@@ -61,6 +62,11 @@ const emlakMenu = [
     label: "Bölgeler",
     href: "/bolgeler",
     icon: MapPin,
+  },
+  {
+    label: "SEO Yönetimi",
+    href: "/seo",
+    icon: Globe2,
   },
   {
     label: "Toplu İşlemler",
