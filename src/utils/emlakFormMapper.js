@@ -118,6 +118,7 @@ export function emlakToFormValues(response) {
 export function buildEmlakPayload(values) {
   return {
     tercihler: values.tercihler,
+    kategoriKararlari: values.kategoriKararlari,
     seo: values.seo,
     emlakSahibiId: values.emlakSahibiId ?? null,
     emlakTipi: Number(values.emlakTipi),

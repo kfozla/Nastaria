@@ -13,10 +13,7 @@ import {
   Loader2,
   AlertCircle,
   ShieldCheck,
-  FileText,
-  CircleHelp,
   Landmark,
-  PanelsTopLeft,
   Plug,
 } from "lucide-react";
 import { SectionTabs } from "@/components/common/Controls";
@@ -28,19 +25,13 @@ import {
 import IsletmeBilgileriForm from "@/components/ayarlar/isletmeBilgileriForm";
 import LogoUpload from "@/components/ayarlar/logoUpload";
 import TursabBelgeUpload from "@/components/ayarlar/tursabBelgeUpload";
-import SayfaIcerikleri from "@/components/ayarlar/sayfaIcerikleri";
-import SikcaSorulanSorular from "@/components/ayarlar/sikcaSorulanSorular";
 import BankaHesaplari from "@/components/ayarlar/bankaHesaplari";
-import AnasayfaYonetimi from "@/components/ayarlar/anasayfaYonetimi";
 import InstagramEntegrasyonu from "@/components/ayarlar/instagramEntegrasyonu";
 import MetaAyarlari from "@/components/ayarlar/MetaAyarlari";
 import WhatsAppEntegrasyonu from "@/components/ayarlar/whatsappEntegrasyonu";
 
 const tabs = [
   { id: "isletme", label: "İşletme", Icon: Building2 },
-  { id: "anasayfa", label: "Anasayfa Yönetimi", Icon: PanelsTopLeft },
-  { id: "icerikler", label: "Sayfa İçerikleri", Icon: FileText },
-  { id: "sss", label: "Sıkça Sorulan Sorular", Icon: CircleHelp },
   { id: "banka", label: "Banka Hesapları", Icon: Landmark },
   { id: "entegrasyonlar", label: "Entegrasyonlar", Icon: Plug },
 ];
@@ -77,7 +68,7 @@ export default function AyarlarPage() {
         title="Ayarlar"
         eyebrow="Yönetim"
         scene="settings"
-        description="İşletme profilini, web sitesi içeriğini ve entegrasyonları yönetin."
+        description="İşletme profilini, banka hesaplarını ve entegrasyonları yönetin."
       >
         <BannerAction icon={Bot} href="/ai-satis">
           AI Satış Asistanı
@@ -165,12 +156,6 @@ export default function AyarlarPage() {
           )}
         </div>
       )}
-
-      {tab === "anasayfa" && <AnasayfaYonetimi />}
-
-      {tab === "icerikler" && <SayfaIcerikleri />}
-
-      {tab === "sss" && <SikcaSorulanSorular />}
 
       {tab === "banka" && <BankaHesaplari />}
       {tab === "entegrasyonlar" && (

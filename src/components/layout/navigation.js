@@ -2,6 +2,15 @@
 
 import {
   Globe2,
+  Layers3,
+  PanelsTopLeft,
+  Menu,
+  ListFilter,
+  Files,
+  Newspaper,
+  CircleHelp,
+  Star,
+  Inbox,
   LayoutDashboard,
   House,
   CalendarDays,
@@ -58,6 +67,7 @@ const emlakMenu = [
     href: "/emlak-tanimlari",
     icon: SlidersHorizontal,
   },
+  { label: "Villa Kategorileri", href: "/villa-kategorileri", icon: Layers3 },
   {
     label: "Bölgeler",
     href: "/bolgeler",
@@ -166,6 +176,41 @@ export const groups = [
   { title: "Rezervasyon işlemleri", items: rezervasyonMenu },
   { title: "Operasyon", items: operationMenu },
   { title: "Muhasebe", items: muhasebeMenu },
+  {
+    title: "Web Sitesi Yönetimi",
+    items: [
+      { label: "Genel Ayarlar", href: "/web-sitesi/genel", icon: Settings },
+      {
+        label: "Ana Sayfa",
+        href: "/web-sitesi/ana-sayfa",
+        icon: PanelsTopLeft,
+      },
+      { label: "Menüler", href: "/web-sitesi/menuler", icon: Menu },
+      {
+        label: "Özel Listeleme Sayfaları",
+        href: "/web-sitesi/ozel-listeler",
+        icon: ListFilter,
+      },
+      { label: "Sayfalar", href: "/web-sitesi/sayfalar", icon: Files },
+      { label: "Blog", href: "/web-sitesi/blog", icon: Newspaper },
+      {
+        label: "Sıkça Sorulan Sorular",
+        href: "/web-sitesi/sss",
+        icon: CircleHelp,
+      },
+      { label: "Yorumlar", href: "/web-sitesi/yorumlar", icon: Star },
+      {
+        label: "Site SEO ve Yönlendirmeler",
+        href: "/web-sitesi/seo",
+        icon: Globe2,
+      },
+      {
+        label: "İletişim Talepleri",
+        href: "/web-sitesi/talepler",
+        icon: Inbox,
+      },
+    ],
+  },
   { title: "Yönetim", items: managementMenu },
 ];
 

@@ -4,6 +4,7 @@ import {
   Distances,
   VillaPreferenceDetail,
 } from "@/components/tanim/VillaFields";
+import { VillaCategoryDetail } from "@/components/web/VillaCategories";
 import { SeoDetail } from "@/components/seo/SeoEditor";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
@@ -203,7 +204,12 @@ export default function EmlakDetailPage() {
 
       <EmlakDetailTabs activeTab={activeTab} onTabChange={setActiveTab}>
         {activeTab === "tercihler" && <VillaPreferenceDetail villa={emlak} />}
-        {activeTab === "seo" && <SeoDetail villa={emlak} />}
+        {activeTab === "seo" && (
+          <>
+            <VillaCategoryDetail villa={emlak} />
+            <SeoDetail villa={emlak} />
+          </>
+        )}
         {activeTab === "overview" && (
           <EmlakOverview emlak={emlak} bolgeAdi={bolgeAdi} sahip={sahip} />
         )}

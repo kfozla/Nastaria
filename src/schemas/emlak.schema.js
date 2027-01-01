@@ -24,6 +24,9 @@ const poolSchema = z.object({
 
 export const emlakSchema = z
   .object({
+    kategoriKararlari: z
+      .array(z.object({ id: z.number(), durum: z.string(), surum: z.string() }))
+      .optional(),
     seo: z.record(z.string(), z.unknown()).optional(),
     tercihler: z
       .array(

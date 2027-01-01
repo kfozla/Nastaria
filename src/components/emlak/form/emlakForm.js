@@ -5,6 +5,7 @@ import {
   SectionNav,
   VillaPreferences,
 } from "@/components/tanim/VillaFields";
+import { VillaCategories } from "@/components/web/VillaCategories";
 import { SeoEditor } from "@/components/seo/SeoEditor";
 import { extractList } from "@/utils/apiResponse";
 import { inputClass, FieldError } from "@/components/emlak/form/formAlanlari";
@@ -444,6 +445,7 @@ export default function EmlakForm({
             <FormDistances />
           </FormSection>
           <VillaPreferences editing={isEditMode} />
+          <VillaCategories id={emlakId} />
           <SeoEditor emlakId={emlakId} />
           {automation && submitError && (
             <p role="alert" className="text-red-700">

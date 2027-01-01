@@ -46,6 +46,7 @@ const usd = new Intl.NumberFormat("tr-TR", {
 });
 const money = (v) => (v > 0 && v < 0.000001 ? "< $0,000001" : usd.format(v));
 const label = {
+  WebSeo: "Site SEO",
   VillaSeo: "Villa SEO",
   VillaBilgi: "Villa bilgileri",
   VillaFiyat: "Villa fiyatları",
@@ -54,7 +55,7 @@ const label = {
   WhatsApp: "WhatsApp",
   Instagram: "Instagram",
 };
-const villa = (r) => r.kaynak.startsWith("Villa");
+const villa = (r) => r.kaynak.startsWith("Villa") || r.kaynak === "WebSeo";
 const sum = (a, k) => a.reduce((n, x) => n + x[k], 0);
 const tokens = (a) => sum(a, "giris") + sum(a, "cikis");
 const monthName = (v) =>
@@ -641,11 +642,15 @@ export default function AiCosts({ userId }) {
         />
         {[
           [
-            (r) => villa(r) && r.kaynak !== "VillaSeo",
+            (r) => villa(r) && !["VillaSeo", "WebSeo"].includes(r.kaynak),
             "Villa Ekleme Asistanı",
             Sparkles,
           ],
-          [(r) => r.kaynak === "VillaSeo", "Villa SEO", Sparkles],
+          [
+            (r) => ["VillaSeo", "WebSeo"].includes(r.kaynak),
+            "Villa ve site SEO",
+            Sparkles,
+          ],
           [(r) => !villa(r), "AI Satış Asistanı", Bot],
         ].map(([matches, name, Icon]) => {
           const part = rows.filter(matches);

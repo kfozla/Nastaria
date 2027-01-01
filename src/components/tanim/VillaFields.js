@@ -275,6 +275,7 @@ const links = [
   ["konum", "Konum ve mesafe"],
   ["kural", "Ev kuralları"],
   ["hizmet", "Hizmetler"],
+  ["kategoriler", "Kategoriler"],
   ["seo", "SEO"],
 ];
 export function SectionNav() {

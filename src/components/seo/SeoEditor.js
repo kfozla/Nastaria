@@ -377,7 +377,7 @@ function Advanced({ s, loc, change }) {
         title="Tercih edilen adres (canonical)"
         limit={1024}
         placeholder={loc.link || "/villa-adi"}
-        hint="Boş bırakırsanız villanın adresi kullanılır. Özel adres için / ile başlayan bir yol veya tam HTTPS bağlantısı girin."
+        hint="Boş bırakırsanız sayfanın adresi kullanılır. Özel adres için / ile başlayan bir yol veya tam HTTPS bağlantısı girin."
       />
       {Object.entries(controls).map(([key, [label, yes, no]]) => (
         <label
@@ -407,7 +407,7 @@ function Advanced({ s, loc, change }) {
         </label>
       ))}
       <p className={caption}>
-        Bu tercihler villayı yayına almaz. Noindex seçildiğinde site haritası da
+        Bu tercihler sayfayı yayına almaz. Noindex seçildiğinde site haritası da
         kapanır.
       </p>
     </div>
@@ -805,3 +805,15 @@ export function SeoDetail({ villa }) {
     </div>
   );
 }
+
+export {
+  defaults,
+  labels,
+  Advanced,
+  SearchPreview,
+  locationFor,
+  Field,
+  TextList,
+  slugify,
+  status,
+};
