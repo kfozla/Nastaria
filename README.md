@@ -9,6 +9,9 @@
 
 <p align="center">
   <a href="#panel">Panel</a> ·
+  <a href="#katalog">Katalog</a> ·
+  <a href="#seo">SEO</a> ·
+  <a href="#web-sitesi">Web sitesi</a> ·
   <a href="#asistanlar">Asistanlar</a> ·
   <a href="#mesajlar">Mesajlar</a> ·
   <a href="#faturalar">Faturalar</a> ·
@@ -17,9 +20,11 @@
   <a href="#testler">Testler</a>
 </p>
 
-Nastaria, villa kiralama ekiplerinin ilanları, takvimleri, müşteri görüşmelerini ve rezervasyonları yönettiği web uygulamasıdır. Ekipler uygun villaları tek bir teklif bağlantısıyla paylaşabilir, rezervasyon gelirini acente ve ev sahibi arasında takip edebilir ve aynı kayıttan fatura hazırlayabilir.
+# Nastaria · Villa kiralama yönetim paneli
 
-Bu depo **Next.js yönetim panelini** içerir. Ayrı çalışan ASP.NET Core API oturumları, veritabanı kayıtlarını, zamanlanmış işleri ve sağlayıcı bağlantılarını yönetir.
+Nastaria’da bir acente çalışanı, WhatsApp’tan gelen “14–20 Temmuz’da Kalkan’da hangi villalar boş?” sorusunu takvim ve fiyatlarla yanıtlayabilir. Seçtiği villaları tek bağlantıda paylaşabilir, rezervasyonu onaylayabilir ve komisyon faturasını takip edebilir.
+
+Bu depo **Next.js yönetim panelini** içerir. [Nastaria API](https://github.com/kfozla/api-kiralama) oturumları, fiyat hesaplarını, kayıtları ve dış servis bağlantılarını yönetir. Panel, müşteri sitesinde kullanılacak villa ve sayfa içeriklerini de hazırlar.
 
 ## Panel
 
@@ -45,11 +50,98 @@ Bu depo **Next.js yönetim panelini** içerir. Ayrı çalışan ASP.NET Core API
 | **Yapay zekâ araçları**         | İlanları analiz edin, satış asistanını deneyin, kullanım ve maliyeti takip edin.                                           |
 | **Operasyon**                   | WhatsApp ve Instagram mesajlarını yanıtlayın. SMS şablonlarını, Netgsm bağlantısını ve gönderimleri yönetin.               |
 | **Muhasebe**                    | Gelir, komisyon, tek seferlik ve sabit giderleri karşılaştırın. Excel raporları alın. Gelen ve giden belgeleri takip edin. |
-| **Yönetim**                     | Kullanıcıları, işletmeyi, müşteri sitesi içeriklerini, sık sorulan soruları, banka hesaplarını ve entegrasyonları yönetin. |
+| **Web Sitesi Yönetimi**         | Ana sayfayı, menüleri, özel listeleri, içerikleri, SEO ayarlarını ve iletişim taleplerini yönetin.                         |
+| **Yönetim**                     | Kullanıcıları, işletme bilgilerini, banka hesaplarını ve entegrasyonları düzenleyin.                                       |
+
+## Katalog
+
+### Villa formu ve ortak tanımlar
+
+Önce **Emlak işlemleri → Emlak Tanımları** (`/emlak-tanimlari`) ekranında portföyün ortak seçeneklerini oluşturun. Villa eklerken veya düzenlerken bölüm menüsünden ilgili alana geçin. Yeni villanın kurallarını ve hizmetlerini kaydetmeden önce gözden geçirin.
+
+| Sekmeler                                      | Portföydeki karşılığı                                                                                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Emlak Özellikleri** ve **Özellik Grupları** | Örneğin “Isıtmalı havuz” özelliğini “Havuz ve Bahçe” grubuna alın. Özellikler aramada ve otomatik kategori seçiminde kullanılabilir.                          |
+| **Mesafe Türleri** ve **Çevredeki Yerler**    | “Market” türünü oluşturup marketleri haritada işaretleyin. Villa konumuna göre en yakın aktif marketin kuş uçuşu mesafesi hesaplanır.                         |
+| **Ev Kuralları**                              | İkonu, varsayılan görünürlüğü ve durumu belirleyin. Villa bazında hangi kuralların gösterileceğini ve hangilerinin izinli, yasak veya koşullu olduğunu seçin. |
+| **Hizmetler**                                 | Her hizmeti fiyata dahil, ek ücretli veya dahil değil olarak işaretleyin. Temizlik ücreti ayrı fiyat alanından hesaplanır.                                    |
+
+Varsayılan kurallar ve hizmetler yeni villa kaydıyla saklanır. Villa Ekleme Asistanı’nın bulduğu konum ve özellikler formu besler. Mesafeler koordinatlardan, otomatik kategoriler ise eşleşme kurallarından hesaplanır. Bu iki işlem için ek yapay zekâ çağrısı yapılmaz.
+
+### Fotoğraflar ve listeler
+
+Kapak fotoğrafı emlak, rezervasyon, arama ve toplu işlem tablolarında villayı tanımayı kolaylaştırır. Galeride kapağı ve fotoğraf sırasını değiştirebilirsiniz. Yeni yüklemelerde API en boy oranını koruyarak küçük resim, galeri ve büyük görünüm için üç WebP dosyası üretir. Eski fotoğraflar mevcut adresleriyle açılmaya devam eder.
+
+### Bütçeye göre villa arama
+
+**Emlak Ara** (`/emlak-ara`) ekranında giriş ve çıkış tarihlerini seçin. **En yüksek fiyat** alanının yanında gecelik veya toplam sınır belirleyin. Sonuç tablosundan villanın takvimini ve detayını açabilirsiniz.
+
+**Örnek** — 14 Temmuz girişli, 20 Temmuz çıkışlı bir konaklama altı gece sürer. İndirimlerden sonra beş gece 4.000 TL, bir gece 5.000 TL olsun. Rezervasyona 1.000 TL temizlik ücreti uygulansın.
+
+| Seçim   | Karşılaştırılan fiyat                     | Sonuç                                                             |
+| ------- | ----------------------------------------- | ----------------------------------------------------------------- |
+| Gecelik | En pahalı gece **5.000 TL**               | 4.500 TL sınırında villa elenir. 5.000 TL sınırında listelenir.   |
+| Toplam  | 5 × 4.000 + 5.000 + 1.000 = **26.000 TL** | 25.000 TL sınırında villa elenir. 26.000 TL sınırında listelenir. |
+
+## SEO
+
+Villayı eklerken veya düzenlerken **SEO ve Arama Görünümü** bölümünü açın. Emlak detayındaki SEO sekmesi salt okunurdur.
+
+| Sekme            | Düzenlenebilen alanlar                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Genel SEO**    | Adres (`slug`), SEO başlığı, meta açıklaması, sayfa başlığı (H1), odak anahtar kelime, anahtar kelimeler, kısa özet ve içerik |
+| **Sosyal Medya** | Paylaşım başlığı, açıklama, galeri görseli ve X kartı. Görsel seçmezseniz villa kapağı kullanılır.                            |
+| **Gelişmiş**     | Tercih edilen adres (`canonical`), indeksleme, site haritası ve görsel önizleme tercihleri                                    |
+
+**SEO Yönetimi** (`/seo`) tüm portföyü listeler. Adres, SEO başlığı, meta açıklaması ve H1 alanları dolu olduğunda temel bilgiler tamamlanmış sayılır. Eksikleri filtreleyin, seçili villaların alanlarını tamamlayın veya sonuçları Excel’e aktarın. İndekslemeyi kapattığınızda villa site haritası seçiminin de dışında kalır.
+
+> [!TIP]
+> Mevcut metinleri korumak için **AI ile eksikleri tamamla** seçeneğini kullanın. Yenileme işlemi dolu alanları da değiştirebilir. Tek villa formunda öneriyi inceleyip uyguladıktan sonra formu kaydedin. SEO önerileri ortak yapay zekâ bütçesinden düşer.
+
+## Web sitesi
+
+### Kalkan Balayı Villaları sayfasını hazırlama
+
+1. **Villa Kategorileri** (`/villa-kategorileri`) ekranında “Balayı Villaları” kategorisini açın. **Karma** modunu seçin, “Balayı” özelliğini işaretleyin ve eşleşen villaları inceleyin. İstisnaları dahil edin veya hariç tutun. Kategoriyi etkinleştirip kaydedin.
+2. **Bölgeler** (`/bolgeler`) ekranında Kalkan’ı seçin. Bölge rehberini, galeriyi, harita merkezini ve SSS’yi düzenleyin. Harita merkezi haritanın nerede açılacağını belirler. Villa seçimi bölge ağacına göre yapılır.
+3. **Web Sitesi Yönetimi → Özel Listeleme Sayfaları** bölümünde `kalkan-balayi-villalari` adresini oluşturun. Kalkan ve alt bölgelerini, Balayı Villaları kategorisini ve Balayı özelliğini seçin.
+4. **En az biri** ile Kalkan ağacında kategoriye veya özelliğe uyan villaları görün. **Tümü** her ikisini de gerektirir. Kapasite, oda, havuz, kural ve mesafe koşulları ayrıca uygulanır.
+5. Listeyi etkinleştirip kaydedin. **Ana Sayfa** ekranında bu listeyi kaynak olarak seçin. **İçeriği önizle** ile yayındaki villaları kontrol edin. Son olarak **Menüler** üzerinden listeye bağlantı ekleyin.
+
+| Seçim biçimi | Nasıl çalışır?                                                           |
+| ------------ | ------------------------------------------------------------------------ |
+| Manuel       | Yalnızca elle dahil edilen villalar seçilir.                             |
+| Otomatik     | Eşleşen villalar kurallardan hesaplanır. Boş filtre hiçbir villa seçmez. |
+| Karma        | Otomatik sonuçlara elle dahil etme ve hariç tutma kararları uygulanır.   |
+
+> [!NOTE]
+> Kategoriden çıkardığınız bir villa, “Balayı” özelliği sayesinde **En az biri** koşuluyla özel listeye yeniden girebilir. Listeye kesinlikle girmemesi gerekiyorsa o listede de **Hariç tut** seçin.
+
+### Web Sitesi Yönetimi
+
+Aşağıdaki yollar `/web-sitesi/` ile başlar. İşletme bilgileri, banka hesapları ve entegrasyonlar **Ayarlar** altında kalır.
+
+| Ekran                      | Yol             | İşlev                                                                                                                                               |
+| -------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Genel Ayarlar              | `genel`         | Marka, görünüm, iletişim ve takip kimliklerini düzenleyin.                                                                                          |
+| Ana Sayfa                  | `ana-sayfa`     | Açılış görselini veya videosunu seçin. Bölümleri sürükleyerek veya oklarla sıralayın. Mobil görünümü, ızgara ve kaydırıcı düzenlerini kontrol edin. |
+| Menüler                    | `menuler`       | Üst ve alt menüyü düzenleyin. Açılır gruplara bağlantı ekleyin.                                                                                     |
+| Özel Listeleme Sayfaları   | `ozel-listeler` | Bölge, kategori ve özellikleri birleştirin. Sonuçları önizleyip öne çıkan villaları sıralayın.                                                      |
+| Sayfalar                   | `sayfalar`      | Kurumsal sayfaların içeriğini, görsellerini ve arama görünümünü hazırlayın.                                                                         |
+| Blog                       | `blog`          | Yazıyı, kapağını ve içerik tarihini düzenleyin. Tarih seçimi otomatik yayın başlatmaz.                                                              |
+| Sıkça Sorulan Sorular      | `sss`           | Mevcut soru ve cevapları yönetin.                                                                                                                   |
+| Yorumlar                   | `yorumlar`      | Yorumları inceleyin ve gösterilecek olanları onaylayın.                                                                                             |
+| Site SEO ve Yönlendirmeler | `seo`           | Site genelindeki SEO ayarlarını, eski adresleri ve elle eklenen yönlendirmeleri yönetin.                                                            |
+| İletişim Talepleri         | `talepler`      | Elle talep oluşturun, durumunu güncelleyin ve takip notu ekleyin.                                                                                   |
+
+Villa, kategori, bölge, özel liste, sayfa ve blog adresleri ortak bir kayıt alanı kullanır. Bir adresi değiştirdiğinizde eski adres geçmişte tutulur. Elle yönlendirme ekleme ve silme işlemleri hemen kaydedilir. Diğer alanlarda **Kaydet** düğmesini kullanın.
+
+> [!IMPORTANT]
+> Bu sürümde panel içerikleri hazırlar ve önizler. Müşteriye açık katalog API’si, sunucuda HTML üreten müşteri sitesi, gerçek HTTP 301 yanıtları, otomatik site haritası, ziyaretçi formu ve çevrim içi tahsilat sonraki aşamadadır.
 
 ## Asistanlar
 
-**Yapay zekâ araçları → Yapay Zekâ Ayarları** sayfası iki asistanın ortak ayarlarını içerir. Yetkili yönetici aşağıdaki dört sekmeyi kullanır.
+**Yapay zekâ araçları → Yapay Zekâ Ayarları** sayfası asistanların ve SEO önerilerinin ortak ayarlarını içerir. Yetkili yönetici aşağıdaki dört sekmeyi kullanır.
 
 | Sekme                     | Ne zaman kullanılır?                                                                                                        |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -75,7 +167,7 @@ Bu depo **Next.js yönetim panelini** içerir. Ayrı çalışan ASP.NET Core API
 
 ### Kullanım ve Maliyet
 
-Satış ekranındaki **Kullanım raporu** asistanın görevlerini ve sonuçlarını gösterir. `/yapay-zeka-ayarlari?tab=maliyet` ise **iki asistanın ortak OpenAI kullanımını** gösterir. Tek ilan analizi veya konuşma birden fazla çağrı üretebilir.
+Satış ekranındaki **Kullanım raporu** asistanın görevlerini ve sonuçlarını gösterir. `/yapay-zeka-ayarlari?tab=maliyet` ise **ilan, satış ve SEO işlemlerinin toplam OpenAI kullanımını** gösterir. Tek ilan analizi veya konuşma birden fazla çağrı üretebilir.
 
 - Ayı seçerek günlük grafiği maliyet veya token görünümünde inceleyin. Tabloyu işlem ya da model bazında gruplayın.
 - Giriş, önbellekli giriş ve çıkış ayrı fiyatlanır. Önbellekteki tokenlar giriş toplamına dahildir. USD tutarları kayıtlı fiyatlara göre tahmin edilir. Eski görevler geriye dönük fiyatlandırılmaz.
@@ -85,6 +177,8 @@ Satış ekranındaki **Kullanım raporu** asistanın görevlerini ve sonuçları
 ## Mesajlar
 
 **Operasyon Merkezi** (`/operasyon-merkezi`) WhatsApp ve Instagram konuşmalarını aynı yerde gösterir. SignalR yeni mesajları ve asistan durumundaki değişiklikleri iletir. Hesap bağlantılarını **Ayarlar → Entegrasyonlar** bölümünden yönetin.
+
+**Meta bağlantı ayarları** ortak uygulama kimliğini, uygulama sırrını ve Graph API sürümünü yönetir. Instagram ve WhatsApp için ayrı yapılandırma kimliklerini ve webhook doğrulama değerlerini kontrol edin. Instagram hesabını giriş akışıyla bağlayın. WhatsApp’ta hesap durumuna göre bağlantı akışını veya telefon numarası kimliğiyle manuel erişim belirtecini kullanın.
 
 **SMS Ayarları** (`/sms-ayarlari`) üç bölümden oluşur.
 
@@ -168,30 +262,29 @@ Arayüz **Next.js App Router**, **React**, Tailwind CSS ve Lucide kullanır. For
 
 Erişim belirteci bellekte tutulur. [HTTP istemcisi](./src/app/lib/apiClient.js), oturumu yenilemek için API’nin `HttpOnly` çerezini kullanır ve aynı anda gelen yenileme isteklerini birleştirir.
 
-| Dizin                                                                  | Sorumluluk                                           |
-| ---------------------------------------------------------------------- | ---------------------------------------------------- |
-| [src/app/(admin)](./src/app/%28admin%29)                               | Yönetim rotaları ve sayfa düzeni                     |
-| [src/components/layout](./src/components/layout)                       | Kenar menüsü, üst çubuk ve hızlı arama               |
-| [src/components/common](./src/components/common)                       | Ortak başlıklar, sekmeler, uyarılar ve sayfalama     |
-| [src/components/emlak](./src/components/emlak)                         | Villa formu, otomasyon, galeri, arama ve takvim      |
-| [src/components/rezervasyon/form](./src/components/rezervasyon/form)   | Konaklama, müşteri, indirim ve fiyat hesapları       |
-| [src/components/ai-satis](./src/components/ai-satis)                   | Sohbet desteği, simülatör, rapor ve maliyet ekranı   |
-| [src/components/operasyon-merkezi](./src/components/operasyon-merkezi) | Mesaj listesi ve görüşme ekranı                      |
-| [src/components/sms](./src/components/sms)                             | SMS şablonları, geçmiş ve Netgsm ayarları            |
-| [src/components/fatura](./src/components/fatura)                       | Taslaklar, gelen ve giden belgeler, NES yönetimi     |
-| [src/app/services](./src/app/services)                                 | Modüllere ait API çağrıları                          |
-| [src/app/lib](./src/app/lib)                                           | HTTP istemcisi, oturum yenileme, mesajlar ve SignalR |
-| [src/hooks](./src/hooks) ve [src/utils](./src/utils)                   | Paylaşılan React davranışları ve yardımcılar         |
+| Dizin                                                                  | Sorumluluk                                                                    |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [src/app/(admin)](./src/app/%28admin%29)                               | Yönetim rotaları ve sayfa düzeni                                              |
+| [src/components/layout](./src/components/layout)                       | Kenar menüsü, üst çubuk ve hızlı arama                                        |
+| [src/components/common](./src/components/common)                       | Ortak başlıklar, sekmeler, uyarılar ve sayfalama                              |
+| [src/components/emlak](./src/components/emlak)                         | Villa formu, otomasyon, galeri, arama ve takvim                               |
+| [src/components/tanim](./src/components/tanim)                         | Ortak tanımlar, konum seçimi ve villaya özgü kurallar                         |
+| [src/components/seo](./src/components/seo)                             | Villa SEO düzenleyicisi ve önizlemeler                                        |
+| [src/app/(admin)/web-sitesi](./src/app/%28admin%29/web-sitesi)         | Web Sitesi Yönetimi rotaları                                                  |
+| [src/components/web](./src/components/web)                             | Sayfa düzenleyicisi, kategori eşleşmeleri, ana sayfa bölümleri ve site SEO’su |
+| [MetaAyarlari.js](./src/components/ayarlar/MetaAyarlari.js)            | Ortak Meta uygulaması ve kanal bağlantı ayarları                              |
+| [src/components/rezervasyon/form](./src/components/rezervasyon/form)   | Konaklama, müşteri, indirim ve fiyat hesapları                                |
+| [src/components/ai-satis](./src/components/ai-satis)                   | Sohbet desteği, simülatör, rapor ve maliyet ekranı                            |
+| [src/components/operasyon-merkezi](./src/components/operasyon-merkezi) | Mesaj listesi ve görüşme ekranı                                               |
+| [src/components/sms](./src/components/sms)                             | SMS şablonları, geçmiş ve Netgsm ayarları                                     |
+| [src/components/fatura](./src/components/fatura)                       | Taslaklar, gelen ve giden belgeler, NES yönetimi                              |
+| [src/app/services](./src/app/services)                                 | Modüllere ait API çağrıları                                                   |
+| [src/app/lib](./src/app/lib)                                           | HTTP istemcisi, oturum yenileme, mesajlar ve SignalR                          |
+| [src/hooks](./src/hooks) ve [src/utils](./src/utils)                   | Paylaşılan React davranışları ve yardımcılar                                  |
 
 Yeni sayfaları [navigation.js](./src/components/layout/navigation.js) içinde ilgili gruba ekleyin. Masaüstü menüsü, mobil menü ve hızlı arama bu listeyi kullanır.
 
 ## Testler
-
-Fatura hesaplarını ve belge durumlarını API çalıştırmadan sınayabilirsiniz.
-
-```bash
-node --test tests/fatura.test.mjs
-```
 
 Tarayıcı senaryoları yerel paneli örnek API yanıtlarıyla çalıştırır. NES, Meta, Netgsm ve OpenAI bağlantılarını ayrıca kendi test ortamınızda doğrulayın.
 
@@ -215,6 +308,9 @@ node tests/panel.cjs
 node tests/emlak-asistan.cjs
 node tests/villa-smoke.cjs
 node tests/drive-gallery.cjs
+node tests/photos.cjs
+node tests/emlak-tanim.cjs
+node tests/web.cjs
 ```
 
 Varsayılan port `3000`. Farklı bir port için `TEST_PORT`, kurulu Chromium için `CHROME_PATH` tanımlayabilirsiniz.
@@ -223,10 +319,14 @@ Varsayılan port `3000`. Farklı bir port için `TEST_PORT`, kurulu Chromium iç
 
 | Senaryo                                        | Kapsam                                                                                          |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| [Faturalar](./tests/fatura.test.mjs)           | KDV dahil tutar, kuruş yuvarlaması, düzenleme kuralları ve ticari yanıtlar                      |
 | [Panel](./tests/panel.cjs)                     | 27 temel rota, mobil ve masaüstü görünüm, menü, rezervasyon, Excel önizlemesi ve toplu işlemler |
 | [Emlak asistanı](./tests/emlak-asistan.cjs)    | Elle kayıt, ilandan doldurma, fiyat çakışması, bloke ve iCal                                    |
 | [Villa otomasyonu](./tests/villa-smoke.cjs)    | İlan takvimi, iCal ve başarısız işlem sonrası yeniden deneme                                    |
 | [Fotoğraf galerisi](./tests/drive-gallery.cjs) | Drive seçimi, sıralama, boyut sınırı, yerel yükleme ve kısmi aktarım                            |
+| [Fotoğraf boyutları](./tests/photos.cjs)       | Küçük resim, galeri, tam ekran, eski fotoğraflar ve başarısız yüklemeleri yeniden deneme        |
+| [Emlak tanımları](./tests/emlak-tanim.cjs)     | Özellik grupları, varsayılanlar, harita seçimi, villa tercihleri ve temizlik ücreti             |
+| [Web sitesi](./tests/web.cjs)                  | Kategori ve bölge dahil 12 rota, form işlemleri, önizlemeler ve mobil görünüm                   |
+
+**Elle kontrol** — Bir test villasının özelliğini değiştirin. Otomatik kategori eşleşmesini, özel listeyi ve ana sayfa önizlemesini sırayla karşılaştırın. Ardından villayı yayından kaldırıp önizlemede artık yer almadığını doğrulayın.
 
 <p align="center"><a href="#panel">↑ Panel özelliklerine dön</a></p>
