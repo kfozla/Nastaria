@@ -54,8 +54,8 @@ const emlakMenu = [
     icon: UsersRound,
   },
   {
-    label: "Emlak Özellikleri",
-    href: "/ozellikler",
+    label: "Emlak Tanımları",
+    href: "/emlak-tanimlari",
     icon: SlidersHorizontal,
   },
   {

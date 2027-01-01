@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  Distances,
+  VillaPreferenceDetail,
+} from "@/components/tanim/VillaFields";
 import { SeoDetail } from "@/components/seo/SeoEditor";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
@@ -198,6 +202,7 @@ export default function EmlakDetailPage() {
       <EmlakDetailHeader emlak={emlak} bolgeAdi={bolgeAdi} />
 
       <EmlakDetailTabs activeTab={activeTab} onTabChange={setActiveTab}>
+        {activeTab === "tercihler" && <VillaPreferenceDetail villa={emlak} />}
         {activeTab === "seo" && <SeoDetail villa={emlak} />}
         {activeTab === "overview" && (
           <EmlakOverview emlak={emlak} bolgeAdi={bolgeAdi} sahip={sahip} />
@@ -215,7 +220,10 @@ export default function EmlakDetailPage() {
         {activeTab === "pools" && <EmlakPools emlak={emlak} />}
 
         {activeTab === "location" && (
-          <EmlakLocation emlak={emlak} bolgeAdi={bolgeAdi} />
+          <>
+            <EmlakLocation emlak={emlak} bolgeAdi={bolgeAdi} />
+            <Distances lat={emlak.latitude} lng={emlak.longitude} />
+          </>
         )}
       </EmlakDetailTabs>
     </div>

@@ -40,7 +40,13 @@ export default function EmlakOzellikFormModal(props) {
   );
 }
 
-function EmlakOzellikFormModalContent({ open, feature, onClose, onSaved }) {
+function EmlakOzellikFormModalContent({
+  groups = OZELLIK_KATEGORILERI,
+  open,
+  feature,
+  onClose,
+  onSaved,
+}) {
   const [apiError, setApiError] = useState("");
 
   const {
@@ -255,7 +261,7 @@ function EmlakOzellikFormModalContent({ open, feature, onClose, onSaved }) {
               >
                 <option value="">Kategori seçiniz</option>
 
-                {OZELLIK_KATEGORILERI.map((category) => (
+                {groups.map((category) => (
                   <option key={category.value} value={category.value}>
                     {category.label}
                   </option>

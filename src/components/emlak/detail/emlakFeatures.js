@@ -1,5 +1,5 @@
 import { Check, Star, ListChecks, AlertCircle } from "lucide-react";
-import { OZELLIK_KATEGORILERI } from "@/constants/emlakOzellik";
+import { getKategoriAdi } from "@/constants/emlakOzellik";
 import { getOzellikIds, getOneCikanIds } from "@/utils/emlakDetail";
 
 export default function EmlakFeatures({ emlak, allFeatures, loading, error }) {
@@ -59,12 +59,24 @@ export default function EmlakFeatures({ emlak, allFeatures, loading, error }) {
     );
   }
 
-  const categories = OZELLIK_KATEGORILERI.map((category) => ({
-    ...category,
-    items: selected.filter(
-      (feature) => Number(feature.kategori) === category.value,
-    ),
-  })).filter((category) => category.items.length > 0);
+  const categories = [
+    ...new Map(
+      selected.map((f) => [
+        Number(f.kategori),
+        {
+          value: Number(f.kategori),
+          label: f.grupAdi || getKategoriAdi(f.kategori),
+        },
+      ]),
+    ).values(),
+  ]
+    .map((category) => ({
+      ...category,
+      items: selected.filter(
+        (feature) => Number(feature.kategori) === category.value,
+      ),
+    }))
+    .filter((category) => category.items.length > 0);
 
   return (
     <div className="space-y-5">

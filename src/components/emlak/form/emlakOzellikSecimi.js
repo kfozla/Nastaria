@@ -62,7 +62,9 @@ export default function EmlakOzellikSecimi({
         <div key={category}>
           <div className="mb-3 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-800">
-              {categoryNames[category] || `Kategori ${category}`}
+              {items[0]?.grupAdi ||
+                categoryNames[category] ||
+                `Kategori ${category}`}
             </h3>
 
             <span className="text-xs text-slate-400">

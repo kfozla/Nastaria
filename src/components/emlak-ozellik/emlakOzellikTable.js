@@ -69,7 +69,7 @@ export default function EmlakOzellikTable({
                       feature.kategori,
                     )}`}
                   >
-                    {getKategoriAdi(feature.kategori)}
+                    {feature.grupAdi || getKategoriAdi(feature.kategori)}
                   </span>
                 </td>
 

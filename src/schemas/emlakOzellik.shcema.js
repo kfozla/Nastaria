@@ -1,8 +1,4 @@
 import { z } from "zod";
-import { OZELLIK_KATEGORILERI } from "@/constants/emlakOzellik";
-
-const allowedCategories = OZELLIK_KATEGORILERI.map((item) => item.value);
-
 export const emlakOzellikSchema = z.object({
   ozellikAdi: z
     .string()
@@ -13,7 +9,5 @@ export const emlakOzellikSchema = z.object({
   kategori: z
     .number({ error: "Kategori seçiniz." })
     .int("Geçerli bir kategori seçiniz.")
-    .refine((value) => allowedCategories.includes(value), {
-      message: "Geçerli bir kategori seçiniz.",
-    }),
+    .min(0, "Grup seçiniz."),
 });

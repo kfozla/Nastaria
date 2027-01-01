@@ -6,6 +6,7 @@ import {
   Waves,
   MapPinned,
   Globe2,
+  ClipboardList,
 } from "lucide-react";
 
 const tabs = [
@@ -29,6 +30,7 @@ const tabs = [
     label: "Konum",
     icon: MapPinned,
   },
+  { id: "tercihler", label: "Kurallar ve Hizmetler", icon: ClipboardList },
   { id: "seo", label: "SEO ve Arama Görünümü", icon: Globe2 },
 ];
 

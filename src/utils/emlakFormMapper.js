@@ -62,6 +62,7 @@ export function emlakToFormValues(response) {
   }
 
   return {
+    tercihler: item.tercihler ?? [],
     seo: item.seo ?? undefined,
     emlakAdi: item["emlakAdı"] ?? item["EmlakAdı"] ?? item.emlakAdi ?? "",
     emlakTipi: toNumber(item.emlakTipi),
@@ -116,6 +117,7 @@ export function emlakToFormValues(response) {
 // FRONTEND FORM -> BACKEND REQUEST
 export function buildEmlakPayload(values) {
   return {
+    tercihler: values.tercihler,
     seo: values.seo,
     emlakSahibiId: values.emlakSahibiId ?? null,
     emlakTipi: Number(values.emlakTipi),

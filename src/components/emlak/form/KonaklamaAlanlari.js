@@ -5,6 +5,7 @@ import { inputClass, FieldError } from "@/components/emlak/form/formAlanlari";
 export function KonaklamaAlanlari({ register, errors }) {
   return (
     <FormSection
+      id="villa-konaklama"
       icon={Clock3}
       title="Konaklama Koşulları ve Ek Ücretler"
       description="Giriş/çıkış saatleri, minimum gece ve ek bedeller"

@@ -16,6 +16,7 @@ export function TemelBilgiler({
 }) {
   return (
     <FormSection
+      id="villa-temel"
       icon={House}
       title="Temel Bilgiler"
       description="Emlağın kimlik ve sahiplik bilgileri"

@@ -601,7 +601,7 @@ export function SeoEditor({ emlakId }) {
   return (
     <section
       id="seo"
-      className="min-w-0 scroll-mt-24 rounded-2xl border border-slate-200 bg-white shadow-sm"
+      className="min-w-0 scroll-mt-40 rounded-2xl border border-slate-200 bg-white shadow-sm"
     >
       <button
         type="button"

@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  FormDistances,
+  SectionNav,
+  VillaPreferences,
+} from "@/components/tanim/VillaFields";
 import { SeoEditor } from "@/components/seo/SeoEditor";
 import { extractList } from "@/utils/apiResponse";
 import { inputClass, FieldError } from "@/components/emlak/form/formAlanlari";
@@ -254,224 +259,234 @@ export default function EmlakForm({
   }
   return (
     <FormProvider {...methods}>
-      <form
-        id={automation?.id}
-        onChangeCapture={automation || assistant ? rememberInput : undefined}
-        onSubmit={methods.handleSubmit(onSubmit, automation?.onInvalid)}
-        noValidate
-        className="space-y-6"
-      >
-        {/* TEMEL BİLGİLER */}
-        <TemelBilgiler
-          register={register}
-          errors={errors}
-          automation={automation}
-          assistant={assistant}
-          control={control}
-          isSubmitting={isSubmitting}
-          bolgeler={bolgeler}
-        />
-        {/* KAPASİTE */}
-        <FormSection
-          icon={UsersRound}
-          title="Kapasite ve Oda Bilgileri"
-          description="Misafir kapasitesi ve oda sayıları"
+      <div className="grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_174px]">
+        <SectionNav />
+        <form
+          id={automation?.id}
+          onChangeCapture={automation || assistant ? rememberInput : undefined}
+          onSubmit={methods.handleSubmit(onSubmit, automation?.onInvalid)}
+          noValidate
+          className="min-w-0 space-y-6"
         >
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["kapasite", "Kişi Kapasitesi", 1],
-              ["yatakOdasiSayisi", "Yatak Odası", 0],
-              ["banyoSayisi", "Banyo Sayısı", 0],
-              ["otoparkSayisi", "Otopark Kapasitesi (Araç)", 0],
-            ].map(([name, label, min]) => (
-              <div key={name}>
+          {/* TEMEL BİLGİLER */}
+          <TemelBilgiler
+            register={register}
+            errors={errors}
+            automation={automation}
+            assistant={assistant}
+            control={control}
+            isSubmitting={isSubmitting}
+            bolgeler={bolgeler}
+          />
+          {/* KAPASİTE */}
+          <FormSection
+            icon={UsersRound}
+            id="villa-kapasite"
+            title="Kapasite ve Oda Bilgileri"
+            description="Misafir kapasitesi ve oda sayıları"
+          >
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                ["kapasite", "Kişi Kapasitesi", 1],
+                ["yatakOdasiSayisi", "Yatak Odası", 0],
+                ["banyoSayisi", "Banyo Sayısı", 0],
+                ["otoparkSayisi", "Otopark Kapasitesi (Araç)", 0],
+              ].map(([name, label, min]) => (
+                <div key={name}>
+                  <label
+                    htmlFor={name}
+                    className="mb-2 block text-sm font-semibold text-slate-700"
+                  >
+                    {label}
+                  </label>
+                  <input
+                    id={name}
+                    type="number"
+                    min={min}
+                    step="1"
+                    placeholder="0"
+                    {...register(name, {
+                      valueAsNumber: true,
+                    })}
+                    className={inputClass}
+                  />
+                  <FieldError error={errors[name]} />
+                </div>
+              ))}
+            </div>
+          </FormSection>
+          {/* AÇIKLAMALAR */}
+          <FormSection
+            icon={FileText}
+            id="villa-aciklama"
+            title="Açıklamalar"
+            description="Emlak hakkında detaylı ve biçimlendirilmiş bilgiler"
+          >
+            <div className="space-y-6">
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  Emlak Açıklaması
+                </label>
+                <Controller
+                  name="aciklama"
+                  control={control}
+                  render={({ field }) => (
+                    <RichTextEditor
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+                <FieldError error={errors.aciklama} />
+              </div>
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  Genel Bilgiler
+                </label>
+                <Controller
+                  name="genelBilgiler"
+                  control={control}
+                  render={({ field }) => (
+                    <RichTextEditor
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+                <FieldError error={errors.genelBilgiler} />
+              </div>
+            </div>
+          </FormSection>
+          {/* KONAKLAMA KOŞULLARI */}
+          <KonaklamaAlanlari register={register} errors={errors} />
+          {/* ÖZELLİKLER */}
+          <FormSection
+            icon={ListChecks}
+            id="villa-ozellik"
+            title="Emlak Özellikleri"
+            description="Genel ve öne çıkan emlak özellikleri"
+          >
+            <EmlakOzellikSecimi
+              features={features}
+              selectedIds={selectedIds}
+              featuredIds={featuredIds}
+              onSelectedChange={(ids) =>
+                setValue("ozellikIds", ids, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }
+              onFeaturedChange={(ids) =>
+                setValue("oneCikanOzellikIds", ids, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }
+            />
+            <FieldError error={errors.oneCikanOzellikIds} />
+          </FormSection>
+          {/* HAVUZ */}
+          <FormSection
+            icon={Waves}
+            id="villa-havuz"
+            title="Havuz Bilgileri"
+            description="Bir veya daha fazla havuz tanımlayın"
+          >
+            <HavuzBilgileri />
+          </FormSection>
+          {/* KONUM */}
+          <FormSection
+            icon={MapPin}
+            id="villa-konum"
+            title="Konum"
+            description="Emlağın coğrafi koordinatları"
+          >
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
                 <label
-                  htmlFor={name}
+                  htmlFor="latitude"
                   className="mb-2 block text-sm font-semibold text-slate-700"
                 >
-                  {label}
+                  Enlem (Latitude)
                 </label>
                 <input
-                  id={name}
+                  id="latitude"
                   type="number"
-                  min={min}
-                  step="1"
-                  placeholder="0"
-                  {...register(name, {
-                    valueAsNumber: true,
-                  })}
+                  step="any"
+                  placeholder="36.2667"
+                  {...register("latitude")}
                   className={inputClass}
                 />
-                <FieldError error={errors[name]} />
+                <FieldError error={errors.latitude} />
               </div>
-            ))}
-          </div>
-        </FormSection>
-        {/* AÇIKLAMALAR */}
-        <FormSection
-          icon={FileText}
-          title="Açıklamalar"
-          description="Emlak hakkında detaylı ve biçimlendirilmiş bilgiler"
-        >
-          <div className="space-y-6">
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
-                Emlak Açıklaması
-              </label>
-              <Controller
-                name="aciklama"
-                control={control}
-                render={({ field }) => (
-                  <RichTextEditor
-                    value={field.value ?? ""}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-              <FieldError error={errors.aciklama} />
-            </div>
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
-                Genel Bilgiler
-              </label>
-              <Controller
-                name="genelBilgiler"
-                control={control}
-                render={({ field }) => (
-                  <RichTextEditor
-                    value={field.value ?? ""}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-              <FieldError error={errors.genelBilgiler} />
-            </div>
-          </div>
-        </FormSection>
-        {/* KONAKLAMA KOŞULLARI */}
-        <KonaklamaAlanlari register={register} errors={errors} />
-        {/* ÖZELLİKLER */}
-        <FormSection
-          icon={ListChecks}
-          title="Emlak Özellikleri"
-          description="Genel ve öne çıkan emlak özellikleri"
-        >
-          <EmlakOzellikSecimi
-            features={features}
-            selectedIds={selectedIds}
-            featuredIds={featuredIds}
-            onSelectedChange={(ids) =>
-              setValue("ozellikIds", ids, {
-                shouldValidate: true,
-                shouldDirty: true,
-              })
-            }
-            onFeaturedChange={(ids) =>
-              setValue("oneCikanOzellikIds", ids, {
-                shouldValidate: true,
-                shouldDirty: true,
-              })
-            }
-          />
-          <FieldError error={errors.oneCikanOzellikIds} />
-        </FormSection>
-        {/* HAVUZ */}
-        <FormSection
-          icon={Waves}
-          title="Havuz Bilgileri"
-          description="Bir veya daha fazla havuz tanımlayın"
-        >
-          <HavuzBilgileri />
-        </FormSection>
-        {/* KONUM */}
-        <FormSection
-          icon={MapPin}
-          title="Konum"
-          description="Emlağın coğrafi koordinatları"
-        >
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="latitude"
-                className="mb-2 block text-sm font-semibold text-slate-700"
-              >
-                Enlem (Latitude)
-              </label>
-              <input
-                id="latitude"
-                type="number"
-                step="any"
-                placeholder="36.2667"
-                {...register("latitude")}
-                className={inputClass}
-              />
-              <FieldError error={errors.latitude} />
-            </div>
-            <div>
-              <label
-                htmlFor="longitude"
-                className="mb-2 block text-sm font-semibold text-slate-700"
-              >
-                Boylam (Longitude)
-              </label>
-              <input
-                id="longitude"
-                type="number"
-                step="any"
-                placeholder="29.4167"
-                {...register("longitude")}
-                className={inputClass}
-              />
-              <FieldError error={errors.longitude} />
-            </div>
-          </div>
-          <p className="mt-4 text-xs leading-5 text-slate-500">
-            Koordinatları Google Maps üzerinden alabilirsiniz. İki alanı da boş
-            bırakabilirsiniz.
-          </p>
-        </FormSection>
-        <SeoEditor emlakId={emlakId} />
-        {automation && submitError && (
-          <p role="alert" className="text-red-700">
-            {submitError}
-          </p>
-        )}
-        {!automation && (
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:px-6">
-            <button
-              type="button"
-              onClick={() => router.push("/emlaklar")}
-              disabled={isSubmitting}
-              className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
-            >
-              <ArrowLeft size={18} />
-              Vazgeç
-            </button>
-            {submitError && (
-              <div
-                role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600"
-              >
-                {submitError}
+              <div>
+                <label
+                  htmlFor="longitude"
+                  className="mb-2 block text-sm font-semibold text-slate-700"
+                >
+                  Boylam (Longitude)
+                </label>
+                <input
+                  id="longitude"
+                  type="number"
+                  step="any"
+                  placeholder="29.4167"
+                  {...register("longitude")}
+                  className={inputClass}
+                />
+                <FieldError error={errors.longitude} />
               </div>
-            )}
-            <button
-              type="submit"
-              disabled={methods.formState.isSubmitting || assistant?.busy}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
-            >
-              {methods.formState.isSubmitting ? (
-                <Loader2 size={18} className="animate-spin" />
-              ) : null}
-              {methods.formState.isSubmitting
-                ? "Kaydediliyor..."
-                : isEditMode
-                  ? "Değişiklikleri Kaydet"
-                  : "Emlak Oluştur"}
-            </button>
-          </div>
-        )}
-      </form>
+            </div>
+            <p className="mt-4 text-xs leading-5 text-slate-500">
+              Koordinatları Google Maps üzerinden alabilirsiniz. İki alanı da
+              boş bırakabilirsiniz.
+            </p>
+            <FormDistances />
+          </FormSection>
+          <VillaPreferences editing={isEditMode} />
+          <SeoEditor emlakId={emlakId} />
+          {automation && submitError && (
+            <p role="alert" className="text-red-700">
+              {submitError}
+            </p>
+          )}
+          {!automation && (
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:px-6">
+              <button
+                type="button"
+                onClick={() => router.push("/emlaklar")}
+                disabled={isSubmitting}
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+              >
+                <ArrowLeft size={18} />
+                Vazgeç
+              </button>
+              {submitError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600"
+                >
+                  {submitError}
+                </div>
+              )}
+              <button
+                type="submit"
+                disabled={methods.formState.isSubmitting || assistant?.busy}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+              >
+                {methods.formState.isSubmitting ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : null}
+                {methods.formState.isSubmitting
+                  ? "Kaydediliyor..."
+                  : isEditMode
+                    ? "Değişiklikleri Kaydet"
+                    : "Emlak Oluştur"}
+              </button>
+            </div>
+          )}
+        </form>
+      </div>
     </FormProvider>
   );
 }
