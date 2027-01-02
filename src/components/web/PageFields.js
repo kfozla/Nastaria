@@ -185,7 +185,7 @@ export default function PageFields({ f, set, tur }) {
     listing = tur === "liste";
   const tabs = {
     base: "Genel",
-    body: group ? "Bölge rehberi" : "İçerik",
+    body: group ? "Liste içeriği" : "İçerik",
     ...(cat || group || listing ? { villas: "Villalar" } : {}),
     ...(blog ? { related: "İlişkiler" } : {}),
     ...(group ? { geo: "Konum ve galeri" } : {}),
@@ -252,16 +252,13 @@ export default function PageFields({ f, set, tur }) {
                 Aktif
               </Toggle>
               {(cat || group || listing) && (
-                <Toggle
-                  checked={f.anasayfa}
-                  onChange={(anasayfa) => set({ anasayfa })}
-                >
-                  Ana sayfada göster
-                </Toggle>
+                <p className="text-xs text-slate-500 sm:col-span-2">
+                  {group &&
+                    "Alt bölgelerdeki villalar da bu sayfaya dahil edilir. "}
+                  Menü ve ana sayfa yerleşimini Üst Menü ve Ana Sayfa Listeleri
+                  ekranlarından yönetin.
+                </p>
               )}
-              <Toggle checked={f.menu} onChange={(menu) => set({ menu })}>
-                Menüde öne çıkar
-              </Toggle>
             </div>
           </div>
           {cat && (
@@ -293,20 +290,12 @@ export default function PageFields({ f, set, tur }) {
       {tab === "body" && (
         <>
           <h3 className={title}>
-            {group ? "Bölge tanıtımı" : "Sayfa içeriği"}
+            {group ? "Bölgedeki villalar hakkında" : "Sayfa içeriği"}
           </h3>
           <RichTextEditor
             value={f.icerik}
             onChange={(icerik) => set({ icerik })}
           />
-          {group &&
-            Object.entries({
-              ulasim: "Nasıl gidilir?",
-              plaj: "Plajlar",
-              gezi: "Gezilecek yerler",
-            }).map(([k, t]) => (
-              <Field key={k} {...a} k={k} t={t} lines={4} maxLength={4000} />
-            ))}
         </>
       )}
       {tab === "geo" && (

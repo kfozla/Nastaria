@@ -1,470 +1,475 @@
 "use client";
-import { useState, useContext } from "react";
-import { Plus, Eye, ChevronRight, PanelsTopLeft } from "lucide-react";
-import RichTextEditor from "@/components/ayarlar/richTextEditor";
-import HtmlContent from "@/components/common/HtmlContent";
+import { useContext, useState } from "react";
+import { Eye, Plus, ChevronDown, ChevronUp, ArrowRight } from "lucide-react";
 import api from "@/app/lib/apiClient";
-import { primary, note } from "@/components/tanim/common";
+import { note } from "@/components/tanim/common";
 import {
-  Field,
-  Toggle,
-  Catalog,
-  Upload,
-  Grip,
-  Tabs,
-  Choice,
-  Notice,
-  Tag,
   Btn,
-  Photo,
-  useLinks,
+  Catalog,
+  Choice,
   error,
-  types,
+  Field,
   grid,
+  Grip,
   muted,
+  Notice,
+  Photo,
+  Tabs,
+  Tag,
+  title,
+  Toggle,
+  types,
 } from "./ui";
+import QuickList from "./QuickList";
 
-const homeTypes = {
-  hero: "Manşet ve arama",
-  manuel: "Seçili villalar",
-  son: "Yeni eklenen villalar",
-  kategori: "Kategori villaları",
-  bolge: "Bölge villaları",
+const sources = {
+  kategori: "Villa kategorisi",
+  bolge: "Bölge",
   liste: "Özel liste",
+};
+const groups = {
+  kategori: "Villa Kategorileri",
+  bolge: "Bölgeler",
+  diger: "Doğrudan bağlantılar",
+};
+const sorts = {
+  onerilen: "Liste sırası",
+  yeni: "En yeni",
+  "fiyat-artan": "Fiyat artan",
+  "fiyat-azalan": "Fiyat azalan",
+  puan: "En yüksek puan",
+  indirim: "En yüksek indirim",
+};
+const extras = {
+  manuel: "Elle seçilen villalar",
+  son: "Yeni eklenen villalar",
   indirim: "İndirimli villalar",
-  firsat: "Kısa konaklama fırsatları",
-  kategoriler: "Popüler kategoriler",
-  bolgeler: "Popüler bölgeler",
-  yazilar: "Blog yazıları",
-  yorumlar: "Onaylı yorumlar",
-  sss: "Sıkça sorulan sorular",
-  metin: "Metin ve SEO içeriği",
 };
-const navTypes = {
-  ana: "Ana sayfa",
-  grup: "Açılır grup",
-  villalar: "Tüm villalar",
-  ...Object.fromEntries(Object.entries(types).slice(0, 5)),
-  yazilar: "Blog ana sayfası",
-  sss: "SSS",
-  iletisim: "İletişim",
-  link: "Özel bağlantı",
-};
-const blank = (nav, konum) => ({
-  kod: crypto.randomUUID(),
-  tip: nav ? "link" : "hero",
-  konum,
-  ust: "",
-  baslik: "",
-  alt: "",
-  icerik: "",
-  url: "",
-  buton: "",
-  resim: "",
-  video: "",
-  arama: true,
-  aktif: true,
-  mobil: true,
-  masaustu: true,
-  renk: "#ffffff",
-  duzen: "grid",
-  adet: 8,
-  villalar: [],
-});
 
-function Preview({ p }) {
-  const [state, put] = useState({}),
-    [busy, wait] = useState(false),
-    sig = JSON.stringify(p);
-  async function resolve() {
+function Preview({ row }) {
+  const [data, show] = useState(null);
+  const [busy, wait] = useState(false);
+  const [err, report] = useState("");
+  async function load() {
     wait(true);
+    report("");
     try {
-      const r = await api.post("/web/vitrin", p, { timeout: 45000 });
-      put({ rows: r.data, sig });
+      const res = await api.post("/web/vitrin", row, { timeout: 30000 });
+      show(res.data);
     } catch (e) {
-      put({ err: error(e), sig });
+      report(error(e));
     } finally {
       wait(false);
     }
   }
-  const rows = state.sig === sig ? state.rows : null;
-  const links = useLinks([p.resim, ...(rows || []).map((x) => x.kapak)]),
-    covers = useLinks(
-      (rows || []).map((x) => x.id),
-      true,
-    );
-  const dynamic = !["hero", "metin"].includes(p.tip);
   return (
-    <div
-      className="space-y-3 rounded-xl border border-slate-200 p-4"
-      style={{ backgroundColor: p.renk }}
-    >
-      {p.resim && <Photo big url={links[p.resim]} />}
-      <h4 className="text-lg font-bold text-slate-900">{p.baslik}</h4>
-      <p className="text-sm text-slate-600">{p.alt}</p>
-      {p.tip === "metin" && <HtmlContent html={p.icerik} />}
-      {p.tip === "hero" && p.arama && (
-        <div className="rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-500">
-          Bölge · Giriş ve çıkış · Kişi sayısı
-        </div>
-      )}
-      {dynamic && (
-        <>
-          <Btn disabled={busy} onClick={resolve}>
-            <Eye size={16} />
-            {busy ? "Yükleniyor…" : "İçeriği önizle"}
-          </Btn>
-          <Notice bad>{state.err}</Notice>
-          {rows && (
+    <div className="space-y-3">
+      <Btn disabled={busy} onClick={data ? () => show(null) : load}>
+        <Eye size={15} />
+        {busy ? "Yükleniyor…" : data ? "Önizlemeyi kapat" : "Villaları önizle"}
+      </Btn>
+      <Notice bad>{err}</Notice>
+      {data &&
+        (data.ogeler.length ? (
+          <div className={muted}>
+            <h4 className={title}>{data.baslik}</h4>
+            {data.alt && <p className={note}>{data.alt}</p>}
             <div
               className={
-                p.duzen === "slider"
-                  ? "flex gap-3 overflow-auto pb-3"
-                  : "grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                row.duzen === "slider"
+                  ? "flex gap-3 overflow-x-auto pb-2"
+                  : "grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
               }
             >
-              {!rows.length && (
-                <p className={note}>Yayında olan bir eşleşme yok.</p>
-              )}
-              {rows.map((x, i) => (
+              {data.ogeler.map((x) => (
                 <div
-                  key={i}
-                  className="flex min-w-36 items-center gap-3 rounded-xl border border-slate-200 bg-white p-2 text-sm"
+                  key={x.id}
+                  className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-100 bg-white p-3"
+                  style={
+                    row.duzen === "slider" ? { flex: "0 0 215px" } : undefined
+                  }
                 >
-                  {(x.id || x.kapak) && (
-                    <Photo url={covers[x.id] || links[x.kapak]} />
-                  )}
-                  <span>{x.ad}</span>
+                  <Photo url={x.kapak?.kucuk || x.kapak?.orta} />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{x.ad}</p>
+                    <p className={note}>
+                      {x.bolge} · {x.kapasite} kişi
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
-          )}
-        </>
+            {data.url && (
+              <p className="break-all text-xs font-semibold text-blue-700">
+                {data.buton} → {data.url}
+              </p>
+            )}
+          </div>
+        ) : (
+          <Notice>
+            Yayında ve geçerli bir adresi olan eşleşme yok. Bu liste ana sayfada
+            görünmez.
+          </Notice>
+        ))}
+    </div>
+  );
+}
+
+function RowFields({ row, change, page, menu }) {
+  const c = useContext(Catalog);
+  const field = { f: row, set: change };
+  return (
+    <div className="mt-4 space-y-4 border-t border-slate-100 pt-4">
+      <div className={grid}>
+        <Field
+          {...field}
+          k="baslik"
+          t={menu ? "Menüdeki ad" : "Bölüm başlığı"}
+          maxLength={180}
+          placeholder={page?.ad || extras[row.tip]}
+        />
+        {menu ? (
+          <Field {...field} k="ust" t="Konum" options={groups} />
+        ) : (
+          <>
+            <Field
+              {...field}
+              k="alt"
+              t="Kısa açıklama"
+              maxLength={500}
+              placeholder={page?.ozet || "İsteğe bağlı"}
+            />
+            <Field
+              {...field}
+              k="duzen"
+              t="Görünüm"
+              options={{ slider: "Slider", grid: "Izgara" }}
+            />
+            <Field
+              {...field}
+              k="adet"
+              t="En fazla villa"
+              num
+              min={1}
+              max={100}
+            />
+            <Field {...field} k="siralama" t="Sıralama" options={sorts} />
+            {row.tumunuGoster && row.tip !== "manuel" && (
+              <Field
+                {...field}
+                k="buton"
+                t="Bağlantı metni"
+                placeholder="Tümünü gör"
+                maxLength={80}
+              />
+            )}
+          </>
+        )}
+      </div>
+      {row.tip === "manuel" && (
+        <Choice
+          t="Villalar"
+          items={c.villalar}
+          order
+          selected={row.villalar}
+          onChange={(villalar) => change({ villalar })}
+        />
       )}
-      {p.buton && <Tag>{p.buton}</Tag>}
+      <div className="flex flex-wrap gap-4">
+        <Toggle checked={row.aktif} onChange={(aktif) => change({ aktif })}>
+          Aktif
+        </Toggle>
+        <Toggle
+          checked={row.masaustu}
+          onChange={(masaustu) => change({ masaustu })}
+        >
+          Masaüstü
+        </Toggle>
+        <Toggle checked={row.mobil} onChange={(mobil) => change({ mobil })}>
+          Mobil
+        </Toggle>
+        {!menu && row.tip !== "manuel" && (
+          <Toggle
+            checked={row.tumunuGoster}
+            onChange={(tumunuGoster) => change({ tumunuGoster })}
+          >
+            Tümünü gör
+          </Toggle>
+        )}
+      </div>
+      {!row.masaustu && !row.mobil && (
+        <Notice bad>En az bir ekran seçin.</Notice>
+      )}
+      {!menu && <Preview key={JSON.stringify(row)} row={row} />}
+    </div>
+  );
+}
+
+function MenuPreview({ all, byId, switchGroup }) {
+  const [screen, select] = useState("masaustu");
+  const visible = all.filter(
+    (row) => row.aktif && row[screen] && byId.get(row.hedef)?.aktif,
+  );
+  const label = (row) => row.baslik || byId.get(row.hedef)?.ad;
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={title}>Menü önizlemesi</span>
+        <Tabs
+          data={{ masaustu: "Masaüstü", mobil: "Mobil" }}
+          value={screen}
+          set={select}
+        />
+      </div>
+      <div className="relative flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white">
+        <span>Kiralık Villalar</span>
+        {["kategori", "bolge"].map((key) => {
+          const links = visible.filter((row) => row.ust === key);
+          return (
+            <div key={key} className="group sm:relative">
+              <button
+                type="button"
+                className="flex items-center gap-1 hover:text-teal-200"
+                onClick={() => switchGroup(key)}
+              >
+                {groups[key]}
+                <ChevronDown size={14} />
+              </button>
+              <div className="pointer-events-none absolute left-0 top-full z-20 hidden w-full pt-2 group-hover:block sm:w-60">
+                <div className="space-y-1 rounded-xl border border-slate-200 bg-white p-3 text-slate-800 shadow-xl">
+                  {links.slice(0, 10).map((row) => (
+                    <p className="truncate py-1" key={row.kod}>
+                      {label(row)}
+                    </p>
+                  ))}
+                  {links.length > 10 && (
+                    <p className={note}>+{links.length - 10} bağlantı</p>
+                  )}
+                  {!links.length && (
+                    <p className={note}>Görünür bağlantı yok.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        {visible
+          .filter((row) => row.ust === "diger")
+          .map((row) => (
+            <span className="break-all" key={row.kod}>
+              {label(row)}
+            </span>
+          ))}
+      </div>
     </div>
   );
 }
 
 export default function Builder({ tur, f, set }) {
-  const c = useContext(Catalog),
-    nav = tur === "menu",
-    [pos, position] = useState("ust"),
-    [open, toggle] = useState(null);
-  const options = nav ? navTypes : homeTypes;
-  const all = f.parcalar,
-    list = nav ? all.filter((x) => x.konum === pos) : all;
-  function replace(rows) {
-    const clean = rows.map((x) =>
-      x.ust && !rows.some((y) => y.kod === x.ust && y.tip === "grup")
-        ? { ...x, ust: "" }
-        : x,
-    );
+  const c = useContext(Catalog);
+  const menu = tur === "menu";
+  const [group, selectGroup] = useState("kategori");
+  const [source, selectSource] = useState("kategori");
+  const [id, selectId] = useState("");
+  const [open, expand] = useState(null);
+  const [creating, create] = useState(false);
+  const [added, remember] = useState([]);
+  const pages = [...c.sayfalar, ...added].filter((x) => sources[x.tur]);
+  const byId = new Map(pages.map((x) => [x.id, x]));
+  const all = f.parcalar;
+  const rows = menu ? all.filter((p) => p.ust === group) : all;
+  const available = pages.filter(
+    (x) => x.tur === source && (!menu || !all.some((p) => p.hedef === x.id)),
+  );
+  const options = Object.fromEntries(
+    available.map((x) => [x.id, x.ad + (x.aktif ? "" : " · Taslak")]),
+  );
+  function switchGroup(key) {
+    selectGroup(key);
+    selectSource(key === "diger" ? "liste" : key);
+    selectId("");
+    expand(null);
+  }
+  function replace(list) {
     set({
-      parcalar: nav ? [...all.filter((x) => x.konum !== pos), ...clean] : clean,
+      parcalar: menu ? [...all.filter((x) => x.ust !== group), ...list] : list,
     });
   }
-  const suggested = c.sayfalar.filter(
-    (x) =>
-      x.aktif &&
-      (nav
-        ? x.menu
-        : x.anasayfa && ["bolge", "kategori", "liste"].includes(x.tur)) &&
-      !list.some((p) => p.hedef === x.id),
-  );
-  function include(x) {
-    const p = { ...blank(nav, pos), tip: x.tur, hedef: x.id, baslik: x.ad };
-    replace([...list, p]);
-    toggle(p.kod);
+  function append(page) {
+    const kod = crypto.randomUUID();
+    const row = {
+      kod,
+      tip: page?.tur || source,
+      hedef: page?.id ?? null,
+      konum: "ust",
+      ust: menu ? group : "",
+      baslik: page ? "" : extras[source],
+      alt: "",
+      aktif: true,
+      mobil: true,
+      masaustu: true,
+      duzen: "slider",
+      adet: 8,
+      siralama: "onerilen",
+      tumunuGoster: true,
+      buton: "",
+      villalar: [],
+    };
+    replace([...rows, row]);
+    expand(kod);
+    selectId("");
   }
-  function add() {
-    const item = blank(nav, pos);
-    replace([...list, item]);
-    toggle(item.kod);
+  function change(row, patch) {
+    replace(rows.map((p) => (p.kod === row.kod ? { ...p, ...patch } : p)));
+    if (patch.ust) {
+      switchGroup(patch.ust);
+      expand(row.kod);
+    }
   }
   return (
     <>
-      {nav && (
-        <Tabs
-          data={{ ust: "Üst menü", alt: "Alt menü" }}
-          value={pos}
-          set={position}
-        />
+      {menu && (
+        <>
+          <MenuPreview all={all} byId={byId} switchGroup={switchGroup} />
+          <Tabs data={groups} value={group} set={switchGroup} />
+        </>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={note}>
-          {list.length} {nav ? "bağlantı" : "bölüm"} · Sürükleyerek veya oklarla
-          sıralayın.
-        </span>
-        <button type="button" className={primary} onClick={add}>
-          <Plus size={16} />
-          {nav ? "Menü öğesi ekle" : "Bölüm ekle"}
-        </button>
-      </div>
-      {suggested.length > 0 && (
-        <details className={muted}>
-          <summary className="cursor-pointer text-sm font-semibold text-slate-700">
-            Öne çıkarılan sayfalardan ekle · {suggested.length}
-          </summary>
-          <div className="flex flex-wrap gap-2">
-            {suggested.map((x) => (
-              <Btn key={x.id} onClick={() => include(x)}>
-                <Plus size={14} />
-                {x.ad}
+      <div className={muted}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className={title}>
+            {menu ? groups[group] : "Villa listesi ekle"}
+          </h3>
+          <Btn onClick={() => create(!creating)}>
+            {creating ? "Formu kapat" : "Yeni bağımsız liste"}
+          </Btn>
+        </div>
+        {creating ? (
+          <QuickList
+            onCancel={() => create(false)}
+            onCreate={(page) => {
+              remember([...added, page]);
+              create(false);
+              append(page);
+            }}
+          />
+        ) : (
+          <>
+            <div className="grid items-end gap-3 lg:grid-cols-[1fr_2fr_auto]">
+              <Field
+                f={{ source }}
+                k="source"
+                t="Kaynak"
+                options={
+                  menu
+                    ? sources
+                    : { ...sources, son: extras.son, indirim: extras.indirim }
+                }
+                set={(v) => {
+                  selectSource(v.source);
+                  selectId("");
+                }}
+              />
+              {sources[source] ? (
+                <Field
+                  f={{ id: id || "0" }}
+                  k="id"
+                  t="Sayfa"
+                  set={(v) => selectId(v.id === "0" ? "" : v.id)}
+                  options={{
+                    0: available.length
+                      ? "Sayfa seçin"
+                      : "Eklenebilir sayfa yok",
+                    ...options,
+                  }}
+                />
+              ) : (
+                <p className={note}>Villalar otomatik seçilir.</p>
+              )}
+              <Btn
+                disabled={!!sources[source] && !id}
+                onClick={() => append(byId.get(Number(id)))}
+              >
+                <Plus size={16} />
+                {menu ? "Menüye ekle" : "Bölüm ekle"}
               </Btn>
-            ))}
-          </div>
-        </details>
-      )}
-      {nav && list.length > 0 && (
-        <div className="flex flex-wrap gap-4 rounded-xl bg-slate-900 p-4 text-sm text-white">
-          {list
-            .filter((p) => p.aktif && !p.ust)
-            .map((p) => (
-              <div key={p.kod}>
-                <b>{p.baslik || "Yeni öğe"}</b>
-                {list
-                  .filter((x) => x.aktif && x.ust === p.kod)
-                  .map((x) => (
-                    <div key={x.kod} className="mt-2 text-xs text-teal-200">
-                      {x.baslik}
-                    </div>
-                  ))}
-              </div>
-            ))}
-        </div>
-      )}
-      {!list.length && (
-        <div className="rounded-2xl border border-dashed border-slate-300 py-12 text-center text-sm text-slate-500">
-          <PanelsTopLeft className="mx-auto mb-3 text-blue-600" />
-          İlk {nav ? "menü öğesini" : "bölümü"} ekleyerek başlayın.
-        </div>
-      )}
-      {list.map((p, i) => {
-        const patch = (x) =>
-            replace(list.map((a) => (a.kod === p.kod ? { ...a, ...x } : a))),
-          attrs = { f: p, set: patch };
-        const targets = c.sayfalar.filter((x) => x.tur === p.tip);
-        const related = [
-          "bolge",
-          "kategori",
-          "liste",
-          "sayfa",
-          "blog",
-        ].includes(p.tip);
+            </div>
+            <p className={note}>
+              {menu
+                ? "Bağlantı adresleri sayfa değiştiğinde güncellenir. Bir sayfa menüde yalnızca bir yerde görünür."
+                : "Sırayı sürükleyerek veya oklarla değiştirin. Boş başlık ve açıklama kaynak sayfadan alınır."}
+            </p>
+          </>
+        )}
+      </div>
+      {rows.map((row, i) => {
+        const page = byId.get(row.hedef);
+        const active = open === row.kod;
         return (
-          <section
-            key={p.kod}
-            className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"
+          <div
+            key={row.kod}
+            className="rounded-xl border border-slate-200 bg-white p-4"
           >
-            <Grip i={i} list={list} set={replace}>
+            <Grip i={i} list={rows} set={replace}>
               <button
                 type="button"
-                aria-expanded={open === p.kod}
-                onClick={() => toggle(p.kod === open ? null : p.kod)}
-                className="flex min-w-36 flex-1 items-center gap-2 text-left text-sm font-semibold text-slate-900"
+                aria-expanded={active}
+                onClick={() => expand(active ? null : row.kod)}
+                className="flex min-w-36 flex-1 items-center gap-3 text-left"
               >
-                <ChevronRight
-                  className={open === p.kod ? "rotate-90" : ""}
-                  size={16}
-                />
-                <span className="break-words">
-                  {p.baslik || options[p.tip]}
-                  <small className="block font-normal text-slate-500">
-                    {p.ust
-                      ? list.find((y) => y.kod === p.ust)?.baslik + " / "
-                      : ""}
-                    {options[p.tip]}
-                  </small>
+                <span className="rounded-lg bg-blue-50 px-2 py-1 text-xs font-bold text-blue-700">
+                  {i + 1}
                 </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold text-slate-900">
+                    {row.baslik ||
+                      page?.ad ||
+                      extras[row.tip] ||
+                      "Kaynak bulunamadı"}
+                  </span>
+                  <span className="block truncate text-xs text-slate-500">
+                    {page
+                      ? types[row.tip] + " · /" + page.slug
+                      : extras[row.tip]}
+                    {menu
+                      ? ""
+                      : " · " +
+                        (row.duzen === "slider" ? "Slider" : "Izgara") +
+                        " · " +
+                        row.adet +
+                        " villa"}
+                  </span>
+                </span>
+                {active ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </button>
-              <Tag ok={p.aktif}>{p.aktif ? "Aktif" : "Kapalı"}</Tag>
+              <Tag ok={row.aktif && (!row.hedef || page?.aktif)}>
+                {!row.aktif
+                  ? "Kapalı"
+                  : row.hedef && !page?.aktif
+                    ? "Kaynak yayında değil"
+                    : row.mobil && row.masaustu
+                      ? "Aktif"
+                      : row.mobil
+                        ? "Mobil"
+                        : "Masaüstü"}
+              </Tag>
             </Grip>
-            {open === p.kod && (
-              <div className="mt-4 space-y-4 border-t border-slate-100 pt-4">
-                <div className={grid}>
-                  <Field
-                    {...attrs}
-                    k="tip"
-                    t={nav ? "Hedef türü" : "İçerik kaynağı"}
-                    options={options}
-                    set={({ tip }) =>
-                      patch({
-                        tip,
-                        hedef: null,
-                        url: "",
-                        villalar: [],
-                        ust: tip === "grup" ? "" : p.ust,
-                      })
-                    }
-                  />
-                  <Field {...attrs} k="baslik" t="Başlık" maxLength={180} />
-                  {nav && p.tip !== "grup" && (
-                    <Field
-                      {...attrs}
-                      k="ust"
-                      t="Üst grup"
-                      options={{
-                        "": "Ana düzey",
-                        ...Object.fromEntries(
-                          list
-                            .filter((a) => a.tip === "grup" && a.kod !== p.kod)
-                            .map((x) => [x.kod, x.baslik]),
-                        ),
-                      }}
-                    />
-                  )}
-                  {related && (
-                    <Field
-                      {...attrs}
-                      k="hedef"
-                      t={types[p.tip]}
-                      num
-                      options={{
-                        "": "Seçin",
-                        ...Object.fromEntries(
-                          targets.map((x) => [
-                            x.id,
-                            x.ad + (x.aktif ? "" : " · Taslak"),
-                          ]),
-                        ),
-                      }}
-                    />
-                  )}
-                  {!nav && (
-                    <>
-                      <Field
-                        {...attrs}
-                        t="Alt başlık"
-                        k="alt"
-                        maxLength={500}
-                      />
-                      <Field
-                        {...attrs}
-                        k="buton"
-                        t="Buton metni"
-                        maxLength={80}
-                      />
-                    </>
-                  )}
-                  {(!nav || p.tip === "link") && (
-                    <Field
-                      {...attrs}
-                      k="url"
-                      t="Bağlantı"
-                      placeholder="/villalar veya https://…"
-                    />
-                  )}
-                </div>
-                {!nav && (
-                  <>
-                    {p.tip === "manuel" && (
-                      <Choice
-                        t="Villalar"
-                        order
-                        items={c.villalar}
-                        selected={p.villalar}
-                        onChange={(villalar) => patch({ villalar })}
-                      />
-                    )}
-                    {p.tip === "hero" && (
-                      <>
-                        <Upload
-                          t="Manşet görseli"
-                          value={p.resim}
-                          onChange={(resim) => patch({ resim })}
-                        />
-                        <Field
-                          {...attrs}
-                          k="video"
-                          t="Video adresi"
-                          placeholder="https://…"
-                        />
-                        <Toggle
-                          checked={p.arama}
-                          onChange={(arama) => patch({ arama })}
-                        >
-                          Arama formunu göster
-                        </Toggle>
-                      </>
-                    )}
-                    {p.tip === "metin" && (
-                      <RichTextEditor
-                        value={p.icerik}
-                        onChange={(icerik) => patch({ icerik })}
-                      />
-                    )}
-                    {!["metin", "hero"].includes(p.tip) && (
-                      <div className={grid}>
-                        <Field
-                          {...attrs}
-                          k="adet"
-                          t="Gösterim sayısı"
-                          num
-                          min={1}
-                          max={100}
-                        />
-                        <Field
-                          {...attrs}
-                          k="duzen"
-                          t="Yerleşim"
-                          options={{ grid: "Izgara", slider: "Kaydırmalı" }}
-                        />
-                      </div>
-                    )}
-                    {["kategoriler", "bolgeler"].includes(p.tip) && (
-                      <p className={note}>
-                        Ana sayfada göster seçeneği açık olan aktif kayıtlar
-                        sıralanır.
-                      </p>
-                    )}
-                    <div className={muted}>
-                      <Field
-                        {...attrs}
-                        t="Arka plan"
-                        k="renk"
-                        type="color"
-                        style={{ height: 46 }}
-                      />
-                      <div className="flex flex-wrap gap-4">
-                        <Toggle
-                          checked={p.mobil}
-                          onChange={(mobil) => patch({ mobil })}
-                        >
-                          Mobil
-                        </Toggle>
-                        <Toggle
-                          checked={p.masaustu}
-                          onChange={(masaustu) => patch({ masaustu })}
-                        >
-                          Masaüstü
-                        </Toggle>
-                      </div>
-                    </div>
-                    <Preview p={p} />
-                  </>
-                )}
-                <div className="flex flex-wrap gap-4">
-                  <Toggle
-                    checked={p.aktif}
-                    onChange={(aktif) => patch({ aktif })}
-                  >
-                    Aktif
-                  </Toggle>
-                  {nav && p.tip !== "grup" && (
-                    <Toggle
-                      checked={p.yeniSekme}
-                      onChange={(yeniSekme) => patch({ yeniSekme })}
-                    >
-                      Yeni sekmede aç
-                    </Toggle>
-                  )}
-                </div>
-              </div>
+            {active && (
+              <RowFields
+                menu={menu}
+                page={page}
+                row={row}
+                change={(patch) => change(row, patch)}
+              />
             )}
-          </section>
+          </div>
         );
       })}
+      {!rows.length && (
+        <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 p-7 text-sm text-slate-500">
+          <ArrowRight size={16} />
+          Henüz eklenmiş bir {menu ? "bağlantı" : "liste"} yok.
+        </div>
+      )}
     </>
   );
 }

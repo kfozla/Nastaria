@@ -17,10 +17,10 @@ export const Catalog = createContext(null);
 export const titles = {
   kategori: "Villa Kategorileri",
   bolge: "Bölgeler",
-  liste: "Özel Listeleme Sayfaları",
+  liste: "Özel Listeler",
   ayar: "Genel Ayarlar",
-  anasayfa: "Ana Sayfa",
-  menu: "Menüler",
+  anasayfa: "Ana Sayfa Listeleri",
+  menu: "Üst Menü",
   sayfa: "Sayfalar",
   blog: "Blog",
   sss: "Sıkça Sorulan Sorular",

@@ -53,12 +53,12 @@ const descriptions = {
   kategori:
     "Villaları özelliklerine göre gruplandırın, istisnaları ve sıralamayı belirleyin.",
   bolge:
-    "Bölge ağacını düzenleyin. Her bölgeye özel rehber, görseller ve arama görünümü hazırlayın.",
+    "Bölge ve alt bölgelerindeki villaları tek bir kiralık villa sayfasında listeleyin.",
   liste:
-    "Bölge, kategori ve villa özelliklerini birleştirerek kalıcı liste sayfaları oluşturun.",
+    "Villaları elle seçin, özelliklerle filtreleyin veya iki yöntemi birleştirin. Her listenin kendi adresi ve SEO ayarları vardır.",
   anasayfa:
-    "Bölümleri sıralayın, içerik kaynaklarını seçin ve vitrine gelecek kayıtları önizleyin.",
-  menu: "Üst ve alt menüleri, açılır grupları ve bağlantıları yönetin.",
+    "Ana sayfadaki villa listelerini ve slider’ları sıralayın. Diğer bölümlerin yerleşimi müşteri sitesinde sabittir.",
+  menu: "Açılır menüleri düzenleyin. Özel listelerinizi doğrudan üst menüye de ekleyebilirsiniz.",
   ayar: "Müşteri sitesinin markasını, bağlantılarını ve yayın tercihlerini düzenleyin.",
   seo: "Ana sayfa önizlemesini, ölçüm kimliklerini ve eski bağlantıları yönetin.",
   sayfa:
@@ -331,7 +331,14 @@ function Regions({ c, data, edit, refresh, active }) {
                       (x.ad.split(" / ").length - 1) * 14,
                     ),
                   }}
-                  onClick={() => edit(page || { bolgeId: x.id, ad: item.ad })}
+                  onClick={() =>
+                    edit(
+                      page || {
+                        bolgeId: x.id,
+                        ad: item.ad + " Kiralık Villalar",
+                      },
+                    )
+                  }
                 >
                   <span className="flex items-center gap-1.5">
                     <ChevronRight size={14} />
@@ -508,11 +515,7 @@ export default function WebPanel({ tur }) {
     <main className="min-w-0 space-y-5">
       <PageBanner
         title={titles[tur]}
-        eyebrow={
-          region || tur === "kategori"
-            ? "Emlak işlemleri"
-            : "Web Sitesi Yönetimi"
-        }
+        eyebrow="Web Sitesi Yönetimi"
         icon={region ? MapPin : tur === "kategori" ? Layers3 : Globe2}
         description={descriptions[tur]}
       >
@@ -562,8 +565,7 @@ export default function WebPanel({ tur }) {
                   <h2 className={title}>Bölge sayfaları</h2>
                   <p className={note}>
                     {state.data.length} sayfa · {state.c.bolgeler.length} bölge.
-                    Rehber ve alt bölgelerdeki villalar için ağaçtan bir bölge
-                    seçin.
+                    Listeleme sayfasını düzenlemek için ağaçtan bir bölge seçin.
                   </p>
                 </div>
               ) : (

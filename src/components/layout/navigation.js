@@ -67,12 +67,6 @@ const emlakMenu = [
     href: "/emlak-tanimlari",
     icon: SlidersHorizontal,
   },
-  { label: "Villa Kategorileri", href: "/villa-kategorileri", icon: Layers3 },
-  {
-    label: "Bölgeler",
-    href: "/bolgeler",
-    icon: MapPin,
-  },
   {
     label: "SEO Yönetimi",
     href: "/seo",
@@ -184,15 +178,25 @@ export const groups = [
   {
     title: "Web Sitesi Yönetimi",
     items: [
+      {
+        label: "Villa Kategorileri",
+        href: "/villa-kategorileri",
+        icon: Layers3,
+      },
+      {
+        label: "Bölgeler",
+        href: "/bolgeler",
+        icon: MapPin,
+      },
       { label: "Genel Ayarlar", href: "/web-sitesi/genel", icon: Settings },
       {
-        label: "Ana Sayfa",
+        label: "Ana Sayfa Listeleri",
         href: "/web-sitesi/ana-sayfa",
         icon: PanelsTopLeft,
       },
-      { label: "Menüler", href: "/web-sitesi/menuler", icon: Menu },
+      { label: "Üst Menü", href: "/web-sitesi/menuler", icon: Menu },
       {
-        label: "Özel Listeleme Sayfaları",
+        label: "Özel Listeler",
         href: "/web-sitesi/ozel-listeler",
         icon: ListFilter,
       },
