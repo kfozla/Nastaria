@@ -19,6 +19,19 @@ import {
 } from "lucide-react";
 import Underline from "@tiptap/extension-underline";
 
+// Tiptap destroy() şemayı temizler. Next.js geri dönüşünde eski effect
+// yeni editör kurulmadan önce son bir kez çalışabilir.
+function usable(editor) {
+  return Boolean(
+    editor && !editor.isDestroyed && editor.schema && editor.state?.doc,
+  );
+}
+const extensions = [
+  StarterKit.configure({ link: false, underline: false }),
+  Underline,
+  Link.configure({ openOnClick: false }),
+];
+
 const allowedTags = [
   "p",
   "br",
@@ -54,29 +67,32 @@ export default function RichTextEditor({
 }) {
   const [sourceMode, setSourceMode] = useState(false);
   const [source, setSource] = useState(value || "");
-  const editor = useEditor({
+  const instance = useEditor({
     immediatelyRender: false,
     editable: !disabled,
-    extensions: [StarterKit, Underline, Link.configure({ openOnClick: false })],
+    extensions,
     content: "",
     onUpdate({ editor }) {
-      if (!sourceMode) onChange(editor.getHTML());
+      if (!sourceMode && !disabled && usable(editor))
+        onChange(editor.getHTML());
     },
   });
 
+  const editor = usable(instance) ? instance : null;
+
   useEffect(() => {
-    if (!editor) return;
+    if (sourceMode || !usable(editor)) return;
     const clean = sanitize(value);
-    if (!sourceMode && editor.getHTML() !== clean)
+    if (editor.getHTML() !== clean)
       editor.commands.setContent(clean, { emitUpdate: false });
   }, [editor, value, sourceMode]);
 
   useEffect(() => {
-    editor?.setEditable(!disabled);
+    if (usable(editor)) editor.setEditable(!disabled, false);
   }, [editor, disabled]);
 
   const toggleSource = () => {
-    if (!editor) return;
+    if (disabled || !usable(editor)) return;
     if (sourceMode) {
       const cleaned = sanitize(source);
       editor.commands.setContent(cleaned, { emitUpdate: false });
@@ -86,12 +102,12 @@ export default function RichTextEditor({
   };
 
   const addLink = () => {
-    if (!editor) return;
+    if (disabled || !usable(editor)) return;
     const url = window.prompt(
       "Bağlantı adresi (https:// veya mailto:)",
       "https://",
     );
-    if (url === null) return;
+    if (url === null || !usable(editor)) return;
     if (!url.trim()) {
       editor.chain().focus().unsetLink().run();
       return;
@@ -172,7 +188,7 @@ export default function RichTextEditor({
             title={label}
             aria-label={label}
             disabled={disabled || sourceMode || !editor}
-            onClick={run}
+            onClick={() => usable(editor) && run()}
             className={`rounded-lg p-2 disabled:opacity-35 ${active ? "bg-blue-100 text-blue-700" : "text-slate-600 hover:bg-slate-200"}`}
           >
             <Icon size={17} />

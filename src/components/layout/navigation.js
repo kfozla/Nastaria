@@ -105,6 +105,11 @@ const rezervasyonMenu = [
     icon: CalendarDays,
   },
   {
+    label: "Rezervasyon Talepleri",
+    href: "/rezervasyonlar/talepler",
+    icon: Inbox,
+  },
+  {
     label: "Yeni Rezervasyon",
     href: "/rezervasyonlar/yeni",
     icon: CalendarPlus,
